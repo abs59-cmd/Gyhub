@@ -180,7 +180,19 @@ nav .dot[hidden]{display:none}
 .banner[hidden]{display:none}
 .acct{border:0;background:rgba(255,255,255,.28);color:inherit;border-radius:30px;padding:4px 14px;min-height:36px;font-size:14px;font-weight:600}
 .loading{text-align:center;color:var(--mut);padding:30px;grid-column:1/-1}
-#busMap{height:52vh;min-height:320px;border-radius:20px;border:1px solid var(--line);z-index:0;margin:10px 0 12px}
+#busMap{height:56vh;min-height:340px;border-radius:22px;border:1px solid var(--line);z-index:0;margin:10px 0 12px;overflow:hidden;box-shadow:0 10px 30px rgba(16,34,58,.12);background:var(--soft)}
+#busMap .leaflet-control-zoom{border:0;box-shadow:0 4px 14px rgba(16,34,58,.18);border-radius:14px;overflow:hidden}
+#busMap .leaflet-control-zoom a{width:40px;height:40px;line-height:40px;font-size:20px;color:#10223a;border:0}
+#busMap .leaflet-control-attribution{font-size:10px;background:rgba(255,255,255,.75);border-radius:8px 0 0 0}
+#busMap .leaflet-popup-content-wrapper{border-radius:14px;box-shadow:0 8px 24px rgba(16,34,58,.2)}
+#busMap .leaflet-popup-content{margin:12px 14px;font:14px/1.45 Inter,sans-serif}
+.bm{position:absolute;transform:translate(-50%,-50%);width:34px;height:34px;border-radius:50%;background:#ff7a1a;color:#fff;border:2.5px solid #fff;box-shadow:0 3px 10px rgba(16,34,58,.35);display:grid;place-items:center;font:700 13px/1 Inter,sans-serif;transition:transform .2s}
+.bm.sm{font-size:10px}
+.bm span{position:relative;z-index:1}
+.bm i{position:absolute;inset:-11px;pointer-events:none}
+.bm i::before{content:"";position:absolute;top:0;left:50%;margin-left:-6px;border-left:6px solid transparent;border-right:6px solid transparent;border-bottom:8px solid #ff7a1a;filter:drop-shadow(0 -1px 0 #fff)}
+.me{position:absolute;transform:translate(-50%,-50%);width:18px;height:18px;border-radius:50%;background:#2a8fc7;border:3px solid #fff;box-shadow:0 0 0 0 rgba(42,143,199,.5);animation:pulse 2s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(42,143,199,.55)}70%{box-shadow:0 0 0 16px rgba(42,143,199,0)}100%{box-shadow:0 0 0 0 rgba(42,143,199,0)}}
 .stoprow{display:flex;gap:12px;align-items:center;padding:12px;border-radius:16px;border:1px solid var(--line);background:var(--bg);color:var(--ink);text-decoration:none}
 .stoprow .sq{width:40px;height:40px;border-radius:12px;background:var(--sky);color:#0c1c30;display:grid;place-items:center;font:700 13px Outfit,sans-serif;flex:none;text-align:center;line-height:1.05;padding:2px}
 .stoprow b{display:block}.stoprow small{color:var(--mut)}
@@ -289,6 +301,7 @@ nav .dot[hidden]{display:none}
 // ===== Paste your Supabase details here =====
 const SUPABASE_URL = 'https://qryyyjagzgkhahblhflz.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_-OFBIDfl-d8VFgduJjFXpA_GO5UJuhD';
+const CARTO_KEY = 'cb1_5qso_1_501eb427001b3ddba9185030'; // free key from carto.com/basemaps/apikey for the modern map style
 // =============================================
 
 const TOWNS=['Grimsby','Cleethorpes','Immingham'];
@@ -463,8 +476,13 @@ function loadLeaflet(){
 }
 async function openBuses(){
  try{await loadLeaflet()}catch(e){$('#busUpd').textContent='Map could not load';return}
- if(!busMap){busMap=L.map('busMap',{zoomControl:true}).setView([53.575,-0.12],12);
-  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:'© OpenStreetMap'}).addTo(busMap);
+ if(!busMap){busMap=L.map('busMap',{zoomControl:true,attributionControl:true}).setView([53.575,-0.12],12);
+  const dark=matchMedia('(prefers-color-scheme: dark)');
+  const tiles=()=>CARTO_KEY?L.tileLayer(`https://basemaps.cartocdn.com/rastertiles/${dark.matches?'dark_all':'light_all'}/{z}/{x}/{y}{r}.png?key=${encodeURIComponent(CARTO_KEY)}`,{maxNativeZoom:18,maxZoom:20,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, © <a href="https://carto.com/attribution/">CARTO</a>'})
+   :L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'});
+  let base=tiles().addTo(busMap);
+  dark.addEventListener?.('change',()=>{busMap.removeLayer(base);base=tiles().addTo(busMap)});
+  busMap.zoomControl.setPosition('bottomright');
   busLayer=L.layerGroup().addTo(busMap);meLayer=L.layerGroup().addTo(busMap)}
  setTimeout(()=>busMap.invalidateSize(),60);
  fetchBuses();loadStops();clearInterval(busTimer);busTimer=setInterval(()=>{if(view==='bus'&&!document.hidden)fetchBuses()},15000);
@@ -497,7 +515,7 @@ function drawStops(){
  stopLayer.clearLayers();
  const bd=busMap.getBounds().pad(0.2);
  for(const s of stops){if(!bd.contains([s.lat,s.lon]))continue;
-  L.circleMarker([s.lat,s.lon],{radius:6,color:'#fff',weight:2,fillColor:'#2a8fc7',fillOpacity:1}).bindPopup(stopPop(s)).addTo(stopLayer)}
+  L.circleMarker([s.lat,s.lon],{radius:5,color:'#10223a',weight:2,fillColor:'#fff',fillOpacity:1}).bindPopup(stopPop(s)).addTo(stopLayer)}
 }
 function nearStops(){
  if(!myPos||!stops||!stops.length){$('#stopsBox').hidden=true;return}
@@ -507,7 +525,7 @@ function nearStops(){
 }
 const markers=new Map();let anims=[],animOn=false;
 const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const busHtml=b=>`<span class="busicon">${b.bearing!=null?`<i class="arrow" style="transform:rotate(${Number(b.bearing)||0}deg)">▲</i>`:''}${esc(b.line)}</span>`;
+const busHtml=b=>{const l=String(b.line);return `<div class="bm${l.length>3?' sm':''}">${b.bearing!=null?`<i style="transform:rotate(${Number(b.bearing)||0}deg)"></i>`:''}<span>${esc(l)}</span></div>`};
 function slide(m,to){
  const from=m.getLatLng();
  if(still||km(from.lat,from.lng,to[0],to[1])>3){m.setLatLng(to);return}
@@ -545,7 +563,7 @@ $('#nearBtn').onclick=()=>{
  $('#nearBtn').textContent='Finding you…';
  navigator.geolocation.getCurrentPosition(p=>{
   myPos=[p.coords.latitude,p.coords.longitude];meLayer.clearLayers();
-  L.circleMarker(myPos,{radius:9,color:'#fff',weight:3,fillColor:'#2a8fc7',fillOpacity:1}).bindPopup('You are here').addTo(meLayer);
+  L.marker(myPos,{icon:L.divIcon({className:'',html:'<div class="me"></div>',iconSize:[0,0]}),zIndexOffset:1000}).bindPopup('You are here').addTo(meLayer);
   busMap.setView(myPos,15);$('#nearBtn').textContent='Closest first';drawBuses();loadStops().then(()=>{nearStops();drawStops()});
  },()=>{$('#nearBtn').textContent='Show buses and stops near me';toast('Allow location to see buses near you')},{enableHighAccuracy:true,timeout:10000});
 };
