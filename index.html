@@ -181,6 +181,12 @@ nav .dot[hidden]{display:none}
 .acct{border:0;background:rgba(255,255,255,.28);color:inherit;border-radius:30px;padding:4px 14px;min-height:36px;font-size:14px;font-weight:600}
 .loading{text-align:center;color:var(--mut);padding:30px;grid-column:1/-1}
 #busMap{height:52vh;min-height:320px;border-radius:20px;border:1px solid var(--line);z-index:0;margin:10px 0 12px}
+.stoprow{display:flex;gap:12px;align-items:center;padding:12px;border-radius:16px;border:1px solid var(--line);background:var(--bg);color:var(--ink);text-decoration:none}
+.stoprow .sq{width:40px;height:40px;border-radius:12px;background:var(--sky);color:#0c1c30;display:grid;place-items:center;font:700 13px Outfit,sans-serif;flex:none;text-align:center;line-height:1.05;padding:2px}
+.stoprow b{display:block}.stoprow small{color:var(--mut)}
+.stoprow .go{margin-left:auto;font-weight:600;color:var(--or);white-space:nowrap}
+.popbtn{display:inline-block;margin-top:6px;background:#ff7a1a;color:#fff!important;border-radius:8px;padding:6px 10px;font-weight:600;text-decoration:none}
+.busicon .arrow{display:inline-block;font-style:normal;font-size:9px;margin-right:4px}
 .busicon{background:#ff7a1a;color:#fff;font:700 12px/1 Inter,sans-serif;border-radius:8px;padding:4px 7px;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.3);white-space:nowrap;display:inline-block;transform:translate(-50%,-50%)}
 .busrow{display:flex;gap:12px;align-items:center;padding:12px;border-radius:16px;border:1px solid var(--line);background:var(--bg);width:100%;text-align:left}
 .busrow .ln{min-width:48px;height:40px;border-radius:12px;background:var(--or);color:#fff;display:grid;place-items:center;font:700 17px Outfit,sans-serif;padding:0 8px;flex:none}
@@ -241,10 +247,14 @@ nav .dot[hidden]{display:none}
     <div class="head"><h2>Live buses</h2><small id="busUpd">Loading…</small></div>
     <div class="filters" id="lineChips"></div>
     <div id="busMap" role="region" aria-label="Map of live buses"></div>
-    <button class="btn dark" id="nearBtn" style="width:100%">Show buses near me</button>
+    <button class="btn dark" id="nearBtn" style="width:100%">Show buses and stops near me</button>
+    <div id="stopsBox" hidden>
+      <div class="head"><h2>Stops near you</h2><small>Tap for arrival times</small></div>
+      <div class="list" id="stopList"></div>
+    </div>
     <div class="head"><h2 id="busCount">Buses</h2></div>
     <div class="list" id="busList"></div>
-    <p style="font-size:13px;color:var(--mut)">Live positions from the government's Bus Open Data Service. Each bus shows when it last reported its position. Map © OpenStreetMap contributors.</p>
+    <p style="font-size:13px;color:var(--mut)">Bus data from the Department for Transport's Bus Open Data Service, under the Open Government Licence. Positions update about every 15 seconds. Each bus shows when it last reported its position. Stops from NaPTAN. Arrival times open on bustimes.org. Map © OpenStreetMap contributors.</p>
   </section>
 
   <section class="view" id="v-msgs" hidden>
@@ -457,11 +467,11 @@ async function openBuses(){
   L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:'© OpenStreetMap'}).addTo(busMap);
   busLayer=L.layerGroup().addTo(busMap);meLayer=L.layerGroup().addTo(busMap)}
  setTimeout(()=>busMap.invalidateSize(),60);
- fetchBuses();clearInterval(busTimer);busTimer=setInterval(()=>{if(view==='bus')fetchBuses()},30000);
+ fetchBuses();loadStops();clearInterval(busTimer);busTimer=setInterval(()=>{if(view==='bus'&&!document.hidden)fetchBuses()},15000);
 }
 async function fetchBuses(){
  try{
-  const r=await fetch(SUPABASE_URL+'/functions/v1/buses',{headers:{apikey:SUPABASE_KEY}});
+  const r=await fetch(SUPABASE_URL+'/functions/v1/gybus',{headers:{apikey:SUPABASE_KEY}});
   const j=await r.json();if(!r.ok||j.error)throw new Error(j.error||r.status);
   buses=Array.isArray(j.buses)?j.buses:[];drawBuses();
   $('#busUpd').textContent='Updated '+new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
@@ -469,17 +479,62 @@ async function fetchBuses(){
 }
 const km=(a,b,c,d)=>{const R=6371,x=(c-a)*Math.PI/180,y=(d-b)*Math.PI/180;const h=Math.sin(x/2)**2+Math.cos(a*Math.PI/180)*Math.cos(c*Math.PI/180)*Math.sin(y/2)**2;return 2*R*Math.asin(Math.sqrt(h))};
 const mins=t=>{const m=Math.max(0,Math.round((Date.now()-Date.parse(t))/60000));return m<1?'just now':m+' min ago'};
+let stops=null,stopLayer=null;
+const stopUrl=s=>'https://bustimes.org/stops/'+encodeURIComponent(s.id);
+const stopTag=s=>{const i=String(s.ind||'').replace(/^(stop|stand|bay)\s*/i,'');return i.length<=4&&i?esc(i):''};
+const stopPop=s=>`<b>${esc(s.name)}</b>${s.ind?' ('+esc(s.ind)+')':''}${s.street?'<br>'+esc(s.street):''}<br><a class="popbtn" href="${stopUrl(s)}" target="_blank" rel="noopener">Arrival times</a>`;
+async function loadStops(){
+ if(stops)return stops;
+ try{const r=await fetch(SUPABASE_URL+'/functions/v1/gybus?stops=1',{headers:{apikey:SUPABASE_KEY}});const j=await r.json();stops=Array.isArray(j.stops)?j.stops:[]}catch(e){stops=[]}
+ drawStops();return stops;
+}
+function drawStops(){
+ if(!busMap||!stops)return;
+ if(!stopLayer){stopLayer=L.layerGroup();busMap.on('zoomend moveend',drawStops)}
+ const z=busMap.getZoom();
+ if(z<15){if(busMap.hasLayer(stopLayer))busMap.removeLayer(stopLayer);return}
+ if(!busMap.hasLayer(stopLayer))stopLayer.addTo(busMap);
+ stopLayer.clearLayers();
+ const bd=busMap.getBounds().pad(0.2);
+ for(const s of stops){if(!bd.contains([s.lat,s.lon]))continue;
+  L.circleMarker([s.lat,s.lon],{radius:6,color:'#fff',weight:2,fillColor:'#2a8fc7',fillOpacity:1}).bindPopup(stopPop(s)).addTo(stopLayer)}
+}
+function nearStops(){
+ if(!myPos||!stops||!stops.length){$('#stopsBox').hidden=true;return}
+ const near=stops.map(s=>({...s,d:km(myPos[0],myPos[1],s.lat,s.lon)*0.621})).sort((a,b)=>a.d-b.d).slice(0,6);
+ $('#stopsBox').hidden=false;
+ $('#stopList').innerHTML=near.map(s=>`<a class="stoprow" href="${stopUrl(s)}" target="_blank" rel="noopener"><span class="sq">${stopTag(s)||'<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="13" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5 10h14M8 20v-3M16 20v-3" stroke="currentColor" stroke-width="2"/></svg>'}</span><span style="min-width:0"><b>${esc(s.name)}</b><small>${s.d<0.1?'Right here':Math.round(s.d*20)+' min walk · '+s.d.toFixed(1)+' mi'}${s.street?' · '+esc(s.street):''}</small></span><span class="go">Times ↗</span></a>`).join('');
+}
+const markers=new Map();let anims=[],animOn=false;
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const busHtml=b=>`<span class="busicon">${b.bearing!=null?`<i class="arrow" style="transform:rotate(${Number(b.bearing)||0}deg)">▲</i>`:''}${esc(b.line)}</span>`;
+function slide(m,to){
+ const from=m.getLatLng();
+ if(still||km(from.lat,from.lng,to[0],to[1])>3){m.setLatLng(to);return}
+ anims=anims.filter(a=>a.m!==m);anims.push({m,a:[from.lat,from.lng],b:to,t0:performance.now(),dur:4000});
+ if(!animOn){animOn=true;requestAnimationFrame(step)}
+}
+function step(now){
+ anims=anims.filter(a=>{let t=Math.min(1,(now-a.t0)/a.dur);const e=t<.5?2*t*t:1-(-2*t+2)**2/2;
+  a.m.setLatLng([a.a[0]+(a.b[0]-a.a[0])*e,a.a[1]+(a.b[1]-a.a[1])*e]);return t<1});
+ if(anims.length)requestAnimationFrame(step);else animOn=false;
+}
 function drawBuses(){
  const lines=[...new Set(buses.map(b=>String(b.line)))].sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));
  if(busLine!=='all'&&!lines.includes(busLine))busLine='all';
  $('#lineChips').innerHTML=[['all','All lines'],...lines.map(l=>[l,'Line '+l])].map(([v,n])=>`<button class="f" data-line="${esc(v)}" aria-pressed="${busLine===v}">${esc(n)}</button>`).join('');
  let list=buses.filter(b=>busLine==='all'||String(b.line)===busLine).map(b=>({...b,d:myPos?km(myPos[0],myPos[1],b.lat,b.lon)*0.621:null}));
  list.sort((a,b)=>myPos?a.d-b.d:String(a.line).localeCompare(String(b.line),undefined,{numeric:true}));
- busLayer.clearLayers();
+ const keep=new Set();
  for(const b of list){
-  const m=L.marker([b.lat,b.lon],{icon:L.divIcon({className:'',html:`<span class="busicon">${esc(b.line)}</span>`,iconSize:[0,0]})});
-  m.bindPopup(`<b>Line ${esc(b.line)}</b>${b.to?' to '+esc(b.to):''}<br>Seen ${mins(b.at)}`);m.addTo(busLayer);b.m=m;
+  const id=String(b.id);keep.add(id);
+  const pop=`<b>Line ${esc(b.line)}</b>${b.to?' to '+esc(b.to):''}<br>Seen ${mins(b.at)}`;
+  let o=markers.get(id);
+  if(!o){const m=L.marker([b.lat,b.lon],{icon:L.divIcon({className:'',html:busHtml(b),iconSize:[0,0]})}).bindPopup(pop).addTo(busLayer);o={m,html:busHtml(b)};markers.set(id,o)}
+  else{slide(o.m,[b.lat,b.lon]);o.m.setPopupContent(pop);const nh=busHtml(b);if(nh!==o.html){o.m.setIcon(L.divIcon({className:'',html:nh,iconSize:[0,0]}));o.html=nh}}
+  b.m=o.m;
  }
+ for(const [id,o] of markers)if(!keep.has(id)){busLayer.removeLayer(o.m);markers.delete(id)}
  $('#busCount').textContent=`${list.length} bus${list.length===1?'':'es'} on the road`;
  $('#busList').innerHTML=list.length?list.slice(0,40).map((b,k)=>`<button class="busrow" data-bus="${k}"><span class="ln">${esc(b.line)}</span><span style="min-width:0"><b>${b.to?'To '+esc(b.to):'Destination not given'}</b><small>Seen ${mins(b.at)}</small></span>${b.d!=null?`<span class="km">${b.d<0.1?'Here':b.d.toFixed(1)+' mi'}</span>`:''}</button>`).join(''):'<div class="empty">No buses reporting right now. Early morning and late night there may be none.</div>';
  window._busList=list;
@@ -491,8 +546,8 @@ $('#nearBtn').onclick=()=>{
  navigator.geolocation.getCurrentPosition(p=>{
   myPos=[p.coords.latitude,p.coords.longitude];meLayer.clearLayers();
   L.circleMarker(myPos,{radius:9,color:'#fff',weight:3,fillColor:'#2a8fc7',fillOpacity:1}).bindPopup('You are here').addTo(meLayer);
-  busMap.setView(myPos,14);$('#nearBtn').textContent='Closest buses first';drawBuses();
- },()=>{$('#nearBtn').textContent='Show buses near me';toast('Allow location to see buses near you')},{enableHighAccuracy:true,timeout:10000});
+  busMap.setView(myPos,15);$('#nearBtn').textContent='Closest first';drawBuses();loadStops().then(()=>{nearStops();drawStops()});
+ },()=>{$('#nearBtn').textContent='Show buses and stops near me';toast('Allow location to see buses near you')},{enableHighAccuracy:true,timeout:10000});
 };
 document.addEventListener('click',e=>{
  const l=e.target.closest('[data-line]');if(l){busLine=l.dataset.line;drawBuses()}
