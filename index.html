@@ -419,6 +419,10 @@ button.seller{width:100%;cursor:pointer;color:var(--ink);font:inherit}
 .pthumb span{position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,.55);color:#fff;font-size:11px;font-weight:600;text-align:center;padding:2px}
 .pthumb button{position:absolute;top:4px;right:4px;width:26px;height:26px;border-radius:50%;border:0;background:rgba(0,0,0,.6);color:#fff;font-size:12px;padding:0}
 .photo input:disabled{display:none}
+.wpics{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:8px 0 2px}.wpics::-webkit-scrollbar{display:none}
+.wpics button{flex:0 0 72px;height:72px;border:0;padding:0;border-radius:10px;overflow:hidden;background:var(--soft)}.wpics img{width:100%;height:100%;object-fit:cover}
+.photo.sm{min-height:88px}
+.vcover{display:block;width:100%;aspect-ratio:16/9;border:0;padding:0;border-radius:12px;overflow:hidden;background:var(--soft)}.vcover img{width:100%;height:100%;object-fit:cover}
 .wantnote{margin:0;background:var(--blue);color:var(--blueink);border-radius:12px;padding:10px 12px;font-weight:600;font-size:14px}
 .wantnote[hidden]{display:none}
 .want{border:1px solid var(--line);border-radius:16px;padding:14px;display:grid;gap:6px;background:var(--card)}
@@ -469,6 +473,22 @@ button.seller{width:100%;cursor:pointer;color:var(--ink);font:inherit}
 .jobcard b{font-size:16px}.jobcard span{font-size:14px;color:var(--mut)}.jobcard p{margin:0;font-size:14px}
 .vnote{color:var(--mut);font-size:12.5px}
 #jobActs{display:grid;gap:8px}#jobActs:empty{display:none}
+
+/* ===== Services & availability ===== */
+#svcCats,#svcTowns{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -16px 8px;padding:0 16px}
+#svcCats::-webkit-scrollbar,#svcTowns::-webkit-scrollbar{display:none}
+#svcCats button,#svcTowns button{flex:none}
+#svcCats button.on,#svcTowns button.on{background:var(--ink);color:var(--bg)}
+.sic{background:#2a8fc7;color:#fff;font:800 24px Outfit,sans-serif}
+.scat{display:block;color:var(--mut);font-size:13px}
+.vprice.sp{font:700 15px Inter,sans-serif;max-width:40%;text-align:right}
+.sst{display:inline-block;font-size:13px;font-weight:700;border-radius:8px;padding:3px 9px;background:var(--soft);color:var(--mut)}
+.sst.on{background:#e2f6ee;color:#0e6b4d}.sst.wait{background:#fff1e5;color:#b45200}
+.svc a.btn{display:flex;align-items:center;justify-content:center;text-decoration:none}
+.svc .vacts{grid-template-columns:repeat(auto-fit,minmax(90px,1fr))}
+.adbox{margin-top:16px;border-radius:18px;padding:16px;background:var(--blue);display:grid;gap:6px}
+.adbox b{font:700 18px Outfit,sans-serif}.adbox p{margin:0}
+.adprice{display:flex;align-items:baseline;gap:8px}.adprice b{font:800 32px Outfit,sans-serif;color:#ff7a1a}.adprice span{color:var(--mut)}
 </style>
 </head>
 <body>
@@ -484,7 +504,7 @@ button.seller{width:100%;cursor:pointer;color:var(--ink);font:inherit}
       </div>
     </div>
     <div class="tabs" role="tablist">
-      <button data-tab="sell">Sell</button><button data-tab="explore" aria-pressed="true">Explore</button><button data-tab="wanted">Wanted</button><button data-tab="vans">Man &amp; van</button><button data-tab="local">Local</button><button data-tab="cats">Categories</button><span class="vr"></span><button data-tab="area" class="pin" aria-label="Choose area"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 23s8-7 8-13.5a8 8 0 0 0-16 0C4 16 12 23 12 23z" fill="currentColor"/><circle cx="12" cy="9.5" r="3" fill="var(--card)"/></svg></button>
+      <button data-tab="sell">Sell</button><button data-tab="explore" aria-pressed="true">Explore</button><button data-tab="wanted">Wanted</button><button data-tab="vans">Man &amp; van</button><button data-tab="services">Services</button><button data-tab="local">Local</button><button data-tab="cats">Categories</button><span class="vr"></span><button data-tab="area" class="pin" aria-label="Choose area"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 23s8-7 8-13.5a8 8 0 0 0-16 0C4 16 12 23 12 23z" fill="currentColor"/><circle cx="12" cy="9.5" r="3" fill="var(--card)"/></svg></button>
     </div>
     <label class="search" id="searchRow" hidden><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M13 13l5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><input id="q" type="search" placeholder="Search GY Hub" aria-label="Search"></label>
   </div>
@@ -506,7 +526,7 @@ button.seller{width:100%;cursor:pointer;color:var(--ink);font:inherit}
       <h2>Sell an item</h2>
       <p class="wantnote" id="wantNote" hidden></p>
       <div class="photos" id="photos"></div>
-      <label class="photo"><span id="photoTxt">Tap to add photos (up to 5)</span><input type="file" id="photo" accept="image/*" multiple></label>
+      <label class="photo"><span id="photoTxt">Tap to add photos (up to 12)</span><input type="file" id="photo" accept="image/*" multiple></label>
       <label><span class="lbl">Title</span><input id="sTitle" required maxlength="60" placeholder="e.g. Grey 3-seater sofa"></label>
       <label><span class="lbl">Category</span><select id="sCat"></select></label>
       <div><span class="lbl">Condition</span><div class="seg" id="sCond"></div></div>
@@ -544,6 +564,16 @@ button.seller{width:100%;cursor:pointer;color:var(--ink);font:inherit}
     <p style="font-size:13px;color:var(--mut);margin-top:14px">Drivers are independent and not checked by GY Hub. Agree the price before the job, and check they have goods-in-transit insurance for valuable items.</p>
   </section>
 
+  <section class="view" id="v-services" hidden>
+    <div class="head"><h2>Local services</h2><button class="btn" data-act="svcform" style="min-height:42px" id="svcFormBtn">Advertise</button></div>
+    <p style="margin:-4px 0 12px;color:var(--mut)">Plumbers, cleaners, barbers and more from Grimsby, Cleethorpes and Immingham.</p>
+    <div class="activef" id="svcCats"></div>
+    <div class="activef" id="svcTowns"></div>
+    <div class="list" id="svcList"><div class="loading">Loading…</div></div>
+    <div class="adbox"><b>Run a local business?</b><p>Advertise your service here for £10 a month. Cancel any time.</p><button class="btn" data-act="svcform">Advertise your service</button></div>
+    <p style="font-size:13px;color:var(--mut);margin-top:12px">Ads are paid for by the business. GY Hub doesn't check qualifications or insurance, so ask before you book.</p>
+  </section>
+
   <section class="view" id="v-msgs" hidden>
     <div class="head"><h2>Messages</h2></div>
     <div class="list" id="threads"></div>
@@ -577,13 +607,15 @@ button.seller{width:100%;cursor:pointer;color:var(--ink);font:inherit}
 const SUPABASE_URL = 'https://qryyyjagzgkhahblhflz.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_-OFBIDfl-d8VFgduJjFXpA_GO5UJuhD';
 const OWNER_NAME = ''; // your full name, shown in the Privacy Policy
-const CONTACT_EMAIL = ''; // an email you check, shown in the Privacy Policy and Terms
+const CONTACT_EMAIL = '';
+const STRIPE_SERVICE_LINK = ''; // your Stripe Payment Link for the £10/month service ad, e.g. https://buy.stripe.com/...
+const SERVICE_PRICE = 10; // an email you check, shown in the Privacy Policy and Terms
 const CARTO_KEY = 'cb1_5qso_1_501eb427001b3ddba9185030'; // free key from carto.com/basemaps/apikey for the modern map style
 // =============================================
 
-const TOWNS=['Grimsby','Cleethorpes','Immingham'];
+const TOWNS=['Grimsby','Cleethorpes','Immingham'],AREAS=[...TOWNS,'Surrounding areas'];
 const SPOTS={Grimsby:['Freshney Place main entrance','A busy supermarket car park, daytime'],Cleethorpes:['Market Place','Seafront near the pier'],Immingham:['Civic Centre car park','Town centre shops']};
-const CONDS=['New','Like new','Good','Fair'];
+const CONDS=['New','Like new','Good','Fair'];const condLabel=c=>c==='New'?'Brand new':c;
 const CATS=[
  {id:'fur',n:'Furniture',c:'#c98a4b',s:'<rect x="10" y="26" width="44" height="14" rx="4" fill="#fff"/><rect x="14" y="18" width="36" height="10" rx="3" fill="#10223a"/><rect x="8" y="28" width="8" height="18" rx="3" fill="#fff"/><rect x="48" y="28" width="8" height="18" rx="3" fill="#fff"/><path d="M14 46v6M50 46v6" stroke="#fff" stroke-width="3"/>'},
  {id:'ele',n:'Electronics',c:'#2a8fc7',s:'<rect x="20" y="8" width="24" height="48" rx="5" fill="#fff"/><rect x="23" y="13" width="18" height="34" rx="2" fill="#10223a"/><circle cx="32" cy="51" r="2" fill="#10223a"/>'},
@@ -619,7 +651,7 @@ const heart=on=>`<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="tr
 const tick='<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="7" fill="currentColor"/><path d="M4 7l2 2 4-4" stroke="#fff" stroke-width="1.8" fill="none"/></svg>';
 const colOf=id=>COLS[[...String(id)].reduce((a,c)=>a+c.charCodeAt(0),0)%COLS.length];
 
-let jobs=[],jobMsgs=[],curJob=null,jobStars=0,vans=[],vanRevs=[],vanTown='all',vanStars=0,blocked=new Set(),seenW={},wanted=[],drafts=[],fromWanted=null,bellReady=false,searches=[],lastAlert=-1,reviews=[],names={},chatOpen=false,stars=0;
+let services=[],svcCat='all',svcTown='all',isAdmin=false,jobs=[],jobMsgs=[],curJob=null,jobStars=0,vans=[],vanRevs=[],vanTown='all',vanStars=0,blocked=new Set(),seenW={},wanted=[],drafts=[],wDrafts=[],vDrafts=[],fromWanted=null,bellReady=false,searches=[],lastAlert=-1,reviews=[],names={},chatOpen=false,stars=0;
 let seen={};try{seen=JSON.parse(localStorage.getItem('seen')||'{}')}catch(e){}
 try{seenW=JSON.parse(localStorage.getItem('seenW')||'{}')}catch(e){}
 const keepSeenW=()=>{try{localStorage.setItem('seenW',JSON.stringify(seenW))}catch(e){}};
@@ -631,7 +663,7 @@ let tt;function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clea
 
 const pics=i=>{const a=Array.isArray(i.photos)&&i.photos.length?i.photos:(i.photo_url?[i.photo_url]:[]);return a.map(safeUrl).filter(Boolean)};
 const ph=i=>ph0(i);
-const ph0=i=>`<div class="ph" style="background:${cat(i.category).c}">${safeUrl(i.photo_url)?`<img src="${safeUrl(i.photo_url)}" alt="" loading="lazy">`:art(i.category)}<span class="cond">${esc(i.condition)}</span>${i.sold?'<div class="sold">Sold</div>':''}</div>`;
+const ph0=i=>`<div class="ph" style="background:${cat(i.category).c}">${safeUrl(i.photo_url)?`<img src="${safeUrl(i.photo_url)}" alt="" loading="lazy">`:art(i.category)}<span class="cond">${esc(condLabel(i.condition))}</span>${i.sold?'<div class="sold">Sold</div>':''}</div>`;
 const badge=i=>{const hrs=(Date.now()-new Date(i.created_at))/36e5;return hrs<24?'Just listed':(profile&&i.seller?.town===profile.town?'Nearby':esc(i.seller?.town||''))};
 const itemUrl=i=>location.origin+location.pathname+'#item-'+i.id;
 const waLink=i=>'https://wa.me/?text='+encodeURIComponent(`${i.title} for ${i.price?'£'+i.price:'free'} on GY Hub, the local marketplace for Grimsby, Cleethorpes and Immingham: ${itemUrl(i)}`);
@@ -641,7 +673,7 @@ const oldCard=i=>`<article class="item"><button class="hrt" data-save="${i.id}" 
 $('#cats').innerHTML=CATS.map(c=>`<button class="cat" data-cat="${c.id}"><i style="background:${c.c}"><svg viewBox="0 0 64 64" width="30" aria-hidden="true">${c.s}</svg></i>${c.n}</button>`).join('');
 $('#filters').innerHTML=[['all','All areas'],...TOWNS.map(t=>[t,t])].map(([v,n])=>`<button class="f" data-town="${v}">${n}</button>`).join('')+'<span class="sep"></span>'+[['new','Newest'],['low','Price: low to high'],['high','Price: high to low']].map(([v,n])=>`<button class="f" data-sort="${v}">${n}</button>`).join('');
 $('#sCat').innerHTML=CATS.map(c=>`<option value="${c.id}">${c.n}</option>`).join('');
-$('#sCond').innerHTML=CONDS.map(c=>`<button type="button" data-cond="${c}">${c}</button>`).join('');
+$('#sCond').innerHTML=CONDS.map(c=>`<button type="button" data-cond="${c}">${condLabel(c)}</button>`).join('');
 
 function render(){
  document.querySelectorAll('[data-cat]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.cat===F.cat));
@@ -656,7 +688,7 @@ function render(){
  $('#count').textContent=mode==='map'?'Local':lbl.length?lbl.join(' · '):(F.q.trim()?'Search results':'New for you');
  $('#activeF').innerHTML=[F.cat!=='all'?`<button data-cat="${F.cat}">${cat(F.cat).n} <i>✕</i></button>`:'',F.town!=='all'?`<button data-town="all">${esc(F.town)} <i>✕</i></button>`:'',F.q.trim()?`<button data-clearq="1">"${esc(F.q.trim())}" <i>✕</i></button>`:'',(F.cat!=='all'||F.town!=='all'||F.q.trim())&&mode!=='map'?`<button class="savesearch" data-act="savesearch">${'<svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M6 16V11a6 6 0 0 1 12 0v5l2 2H4z\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linejoin=\"round\"/><path d=\"M10 20a2 2 0 0 0 4 0\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\"/></svg>'} Alert me</button>`:''].join('');
  renderBell();
- document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.tab==='explore'&&mode!=='map'&&view==='home')||(b.dataset.tab==='local'&&mode==='map'&&view==='home')||(b.dataset.tab==='sell'&&view==='sell')||(b.dataset.tab==='wanted'&&view==='wanted')||(b.dataset.tab==='vans'&&view==='vans')));
+ document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.tab==='explore'&&mode!=='map'&&view==='home')||(b.dataset.tab==='local'&&mode==='map'&&view==='home')||(b.dataset.tab==='sell'&&view==='sell')||(b.dataset.tab==='wanted'&&view==='wanted')||(b.dataset.tab==='vans'&&view==='vans')||(b.dataset.tab==='services'&&view==='services')));
  $('#grid').innerHTML=list.length?list.map(card).join(''):`<div class="empty">${items.length?'Nothing matches. Try another category or town.':'No listings yet. Be the first: tap Sell below.'}</div>`;
  const my=items.filter(i=>me&&i.seller_id===me.id),sv=items.filter(i=>saved.has(i.id));
  $('#myGrid').innerHTML=!me?`<div class="empty">Sign in to see your listings.</div>`:my.length?my.map(card).join(''):`<div class="empty">You haven't posted anything yet.</div>`;
@@ -709,6 +741,7 @@ function openProfile(){
  <button class="btn">Save</button>
  ${profile&&blocked.size?`<div id="blockList"><span class="lbl">Blocked people</span><div class="alist">${[...blocked].map(u=>`<div class="arow"><span class="aopen"><b>${esc(names[u]||'Someone')}</b></span><button type="button" class="adel" data-unblock="${esc(u)}" aria-label="Unblock">Unblock</button></div>`).join('')}</div></div>`:''}
  <div class="legal"><button type="button" data-legal="privacy">Privacy Policy</button><button type="button" data-legal="terms">Terms of Use</button></div>
+ ${isAdmin?'<button type="button" class="btn dark" data-act="admin">Admin: service ads</button>':''}
  ${me?'<button type="button" class="report" data-act="signout">Sign out</button>':''}
  ${profile?'<button type="button" class="report danger" data-act="delacct">Delete my account</button>':''}</form>`);
 }
@@ -776,7 +809,7 @@ function openItem(i,buyer){
  sheet(`<div style="position:relative">${gal}<button class="x" data-act="close" aria-label="Close">×</button>${i.reserved&&!i.sold?'<span class="rsvtag">Reserved</span>':''}</div>
  <div class="sb">
   <div><div class="pr">${price(i.price)}</div><h2>${esc(i.title)}</h2></div>
-  <div class="facts"><div><small>Condition</small><b>${esc(i.condition)}</b></div><div><small>Category</small><b>${esc(cat(i.category).n)}</b></div><div><small>Posted</small><b>${ago(i.created_at)}</b></div></div>
+  <div class="facts"><div><small>Condition</small><b>${esc(condLabel(i.condition))}</b></div><div><small>Category</small><b>${esc(cat(i.category).n)}</b></div><div><small>Posted</small><b>${ago(i.created_at)}</b></div></div>
   ${i.description?`<p style="margin:0;white-space:pre-line">${esc(i.description)}</p>`:''}${seat}
   <button class="seller" data-seller="${esc(i.seller_id)}" data-name="${esc(i.seller?.name)}"><div class="av" style="background:${colOf(i.seller_id)}">${esc((i.seller?.name||'?')[0])}</div><div style="text-align:left"><b>${esc(i.seller?.name)}</b> ${starTxt(i.seller_id)}<br><span class="vb">✓ Local · ${esc(i.seller?.postcode_district)}, ${esc(i.seller?.town)}</span></div><span class="chev">›</span></button>
   ${!mine&&['fur','home','ele','kid','spt','veh'].includes(i.category)?`<button class="vanbtn" data-vanfor="${esc(i.seller?.town||'all')}" data-vanitem="${i.id}"><svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><path d="M2 9h17v13H2zM19 13h6l4 5v4H19z" fill="#ff7a1a"/><circle cx="8" cy="23" r="3" fill="#10223a"/><circle cx="24" cy="23" r="3" fill="#10223a"/></svg><span><b>Need a van?</b><small>Local drivers who can collect it from ${esc(i.seller?.town||'the seller')}</small></span><span class="chev">›</span></button>`:''}
@@ -800,7 +833,7 @@ async function loadNames(ids){ids=[...new Set(ids)].filter(x=>x&&!names[x]);if(!
 async function loadMsgs(){if(!me){msgs=[];return}const {data}=await sb.from('messages').select('*').order('created_at').limit(1000);msgs=data||[];await loadNames(msgs.map(m=>m.buyer_id));render()}
 async function loadReviews(){const {data}=await sb.from('reviews').select('*').order('created_at',{ascending:false}).limit(2000);reviews=data||[];await loadNames(reviews.map(r=>r.reviewer_id));render()}
 async function loadProfile(){if(!me){profile=null;return}const {data}=await sb.from('profiles').select('*').eq('id',me.id).maybeSingle();profile=data}
-async function onSession(s){me=s?.user||null;await loadProfile();await loadBlocks();await loadMsgs();await loadSearches();await loadVans();await loadJobs();render();if(me&&!profile)openProfile()}
+async function onSession(s){me=s?.user||null;await loadProfile();await loadBlocks();await loadMsgs();await loadSearches();await loadVans();await loadJobs();await loadAdmin();render();if(me&&!profile)openProfile()}
 
 async function init(){
  if(!window.supabase||SUPABASE_URL.startsWith('PASTE')){$('#banner').hidden=false;$('#grid').innerHTML='<div class="empty">Not connected to the database yet.</div>';return}
@@ -942,11 +975,11 @@ const who=()=>esc(OWNER_NAME||'[your name]'),mail=()=>CONTACT_EMAIL?`<a href="ma
 const LEGAL={
 privacy:()=>`<p class="lmeta">Last updated ${new Date(2026,11,15).toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})}</p>
 <h3>Who we are</h3><p>GY Hub is a local marketplace for Grimsby, Cleethorpes and Immingham, run by ${who()}. We are the data controller for the information below. Contact us at ${mail()}.</p>
-<h3>What we collect</h3><ul><li><b>Account:</b> your email address, so we can send sign-in links.</li><li><b>Profile:</b> your first name and your postcode district (for example DN35). We never store your full postcode or address.</li><li><b>What you post:</b> listings, photos, prices, wanted posts and reviews.</li><li><b>Messages</b> you send to other users, including offers.</li><li><b>Settings:</b> saved search alerts and people you block.</li><li><b>Van drivers:</b> the business name, mobile number, areas and prices they choose to show publicly, and van job requests and messages between drivers and customers.</li><li><b>Technical data:</b> our providers keep short logs such as IP address and browser type to keep the service secure.</li></ul>
+<h3>What we collect</h3><ul><li><b>Account:</b> your email address, so we can send sign-in links.</li><li><b>Profile:</b> your first name and your postcode district (for example DN35). We never store your full postcode or address.</li><li><b>What you post:</b> listings, photos, prices, wanted posts and reviews.</li><li><b>Messages</b> you send to other users, including offers.</li><li><b>Settings:</b> saved search alerts and people you block.</li><li><b>Businesses that advertise:</b> the business name, phone number, areas, prices and website they choose to show publicly, and whether they have paid.</li><li><b>Van drivers:</b> the business name, mobile number, areas and prices they choose to show publicly, and van job requests and messages between drivers and customers.</li><li><b>Technical data:</b> our providers keep short logs such as IP address and browser type to keep the service secure.</li></ul>
 <p>When you use "near me" on the bus map, your location stays on your phone. We do not store it.</p>
 <h3>Why we use it</h3><ul><li>To run GY Hub for you: sign-in, showing your items, delivering messages (contract).</li><li>To keep people safe: checking you are local, handling reports, stopping scams and abuse (legitimate interests).</li></ul><p>We do not sell your data or use it for advertising.</p>
 <h3>Who can see what</h3><ul><li><b>Everyone:</b> your first name, postcode district, town, listings, photos, reviews and wanted posts.</li><li><b>Only the two people in a chat:</b> your messages and offers.</li><li><b>Only you:</b> your email, saved alerts and blocked list.</li></ul>
-<h3>Services we use</h3><ul><li><b>Supabase</b>: database, sign-in and photo storage.</li><li><b>GitHub Pages</b>: hosts the website.</li><li><b>CARTO and OpenStreetMap</b>: map images.</li><li><b>Department for Transport Bus Open Data</b>: live bus positions.</li><li><b>bustimes.org</b>: arrival times, only when you open them.</li><li><b>Google Fonts, cdnjs and jsDelivr</b>: fonts and code libraries.</li></ul><p>These providers may see your IP address when your browser loads from them. Some may store data outside the UK, with legal safeguards in place.</p>
+<h3>Services we use</h3><ul><li><b>Supabase</b>: database, sign-in and photo storage.</li><li><b>Stripe</b>: card payments for service ads. We never see your card details.</li><li><b>GitHub Pages</b>: hosts the website.</li><li><b>CARTO and OpenStreetMap</b>: map images.</li><li><b>Department for Transport Bus Open Data</b>: live bus positions.</li><li><b>bustimes.org</b>: arrival times, only when you open them.</li><li><b>Google Fonts, cdnjs and jsDelivr</b>: fonts and code libraries.</li></ul><p>These providers may see your IP address when your browser loads from them. Some may store data outside the UK, with legal safeguards in place.</p>
 <h3>How long we keep it</h3><p>We keep your data while you have an account. Wanted posts end after 14 days. You can delete your account at any time in your profile, which removes your profile, listings, messages, reviews you wrote and alerts. To remove your sign-in email as well, email us.</p>
 <h3>Your rights</h3><p>You can ask to see, correct or delete your data, or object to how we use it. Email ${mail()}. If you are unhappy with our answer, you can complain to the Information Commissioner's Office at ico.org.uk.</p>
 <h3>Storage on your phone</h3><p>We store your sign-in session, saved items and which chats you have read in your browser. We do not use advertising or tracking cookies.</p>`,
@@ -958,7 +991,8 @@ terms:()=>`<p class="lmeta">Last updated ${new Date(2026,11,15).toLocaleDateStri
 <h3>Behaviour</h3><p>Be respectful. No harassment, spam, scams or fake reviews. Reviews must be about a real sale. You can block anyone and report any listing.</p>
 <h3>Our rights</h3><p>We can remove listings, reviews or wanted posts, and suspend accounts, that break these rules or the law.</p>
 <h3>Man &amp; van</h3><p>Van drivers listed on GY Hub are independent. We don't check them, and any job is agreed directly between you and the driver. Drivers must have the right licence and insurance for the work they do. Only customers who book a driver through GY Hub, and whose job the driver marks as done, can review them.</p>
-<h3>Paid features</h3><p>If we add paid features, such as featured listings or shop pages, we will show the price and terms before you pay.</p>
+<h3>Service ads</h3><p>Businesses can advertise a service for £10 a month, paid by card through Stripe. The ad goes live when payment is confirmed and renews each month until you cancel. If you cancel, your ad stays up until the end of the month you paid for. Ads must be honest, legal and for services you are qualified and insured to provide. We can remove an ad that breaks these rules. You can ask for help with a payment at any time using the contact details above.</p>
+<h3>Other paid features</h3><p>If we add other paid features, we will show the price and terms before you pay.</p>
 <h3>Liability</h3><p>GY Hub is provided as it is. We do not check every item or user, and we are not responsible for items, payments or meetings between users, as far as the law allows. Nothing here limits your legal rights as a consumer.</p>
 <h3>Changes and law</h3><p>We may update these terms and will show the date above. These terms are governed by the law of England and Wales. Questions: ${mail()}.</p>`};
 function openLegal(k){pickSheet(k==='privacy'?'Privacy Policy':'Terms of Use',`<div class="legaltxt">${LEGAL[k]()}</div>`)}
@@ -985,18 +1019,67 @@ async function openSeller(uid){
  </div>`);
 }
 
+// ===== Services =====
+const SCATS=['Plumbing','Electrical','Cleaning','Hair & beauty','Gardening','Handyman','Car repair','Phone & computer repair','Tutoring','Food & catering','Removals & storage','Other'];
+async function loadServices(){if(!sb)return;const {data}=await sb.from('services').select('*').order('created_at',{ascending:false}).limit(300);services=data||[];renderServices()}
+async function loadAdmin(){isAdmin=false;if(!me)return;const {data}=await sb.from('admins').select('user_id').eq('user_id',me.id).maybeSingle();isAdmin=!!data}
+const live=s=>s.paid_until&&new Date(s.paid_until)>new Date()&&!s.paused;
+const payLink=s=>STRIPE_SERVICE_LINK?STRIPE_SERVICE_LINK+(STRIPE_SERVICE_LINK.includes('?')?'&':'?')+'client_reference_id='+s.id+(me?.email?'&prefilled_email='+encodeURIComponent(me.email):''):'';
+function svcCard(s){
+ const mine=me&&s.user_id===me.id,mob=/^07/.test(s.phone);
+ const st=mine?(live(s)?`<span class="sst on">Live until ${new Date(s.paid_until).toLocaleDateString('en-GB',{day:'numeric',month:'short'})}</span>`:s.paused?'<span class="sst">Paused</span>':'<span class="sst wait">Not live yet: waiting for payment</span>'):'';
+ const wa=mob?'https://wa.me/44'+s.phone.slice(1)+'?text='+encodeURIComponent(`Hi ${s.business_name}, I found you on GY Hub. `):'';
+ return `<div class="van svc"><div class="vtop"><span class="vic sic">${esc(s.category[0])}</span><span style="flex:1;min-width:0"><b>${esc(s.business_name)}</b><small class="scat">${esc(s.category)}</small></span>${s.price_note?`<span class="vprice sp">${esc(s.price_note)}</span>`:''}</div>
+ ${st}<p>${esc(s.description)}</p>
+ <div class="wmeta">${(s.areas||[]).map(a=>`<span>${esc(a)}</span>`).join('')}</div>
+ ${mine?`${live(s)?'':(payLink(s)?`<a class="btn" href="${esc(payLink(s))}" target="_blank" rel="noopener">Pay £${SERVICE_PRICE}/month to go live</a>`:'<p class="sst wait" style="margin:0">Payments open soon. We\'ll get in touch to switch your ad on.</p>')}
+  <div class="acts"><button class="btn ghost" data-svcedit="${s.id}">Edit</button><button class="btn ghost" data-svcpause="${s.id}">${s.paused?'Show again':'Pause'}</button></div>`
+ :`<div class="vacts">${mob?`<a class="btn wa" href="${wa}" target="_blank" rel="noopener">WhatsApp</a>`:''}<a class="btn ghost" href="tel:${esc(s.phone)}" aria-label="Call ${esc(s.phone)}">Call</a>${s.website?`<a class="btn ghost" href="${esc(s.website)}" target="_blank" rel="noopener">Website</a>`:''}</div>`}
+ </div>`;
+}
+function renderServices(){
+ const el=document.getElementById('svcList');if(!el)return;
+ $('#svcCats').innerHTML=[['all','All'],...SCATS.map(c=>[c,c])].map(([v,n])=>`<button data-scat="${esc(v)}" class="${svcCat===v?'on':''}">${esc(n)}</button>`).join('');
+ $('#svcTowns').innerHTML=[['all','All areas'],...TOWNS.map(t=>[t,t])].map(([v,n])=>`<button data-stown="${v}" class="${svcTown===v?'on':''}">${n}</button>`).join('');
+ const mineS=services.filter(s=>me&&s.user_id===me.id);
+ const list=services.filter(s=>live(s)&&!(me&&s.user_id===me.id)&&!blocked.has(s.user_id)&&(svcCat==='all'||s.category===svcCat)&&(svcTown==='all'||(s.areas||[]).includes(svcTown)));
+ el.innerHTML=(mineS.length?`<span class="lbl">Your ads</span>${mineS.map(svcCard).join('')}<span class="lbl" style="margin-top:8px">All services</span>`:'')+(list.length?list.map(svcCard).join(''):`<div class="empty">No services here yet. Be the first to advertise.</div>`);
+}
+function openSvcForm(id){
+ if(!needAccount())return;
+ const s=services.find(x=>x.id==id)||{};
+ pickSheet(s.id?'Edit your ad':'Advertise your service',`<form class="form" id="svcForm" data-id="${s.id||''}" style="margin:0;border:0;padding:0">
+  ${s.id?'':`<div class="adprice"><b>£${SERVICE_PRICE}</b><span>a month · cancel any time</span></div>`}
+  <label><span class="lbl">Business name</span><input id="sName" required maxlength="60" value="${esc(s.business_name||'')}"></label>
+  <label><span class="lbl">Category</span><select id="sCatS">${SCATS.map(c=>`<option${s.category===c?' selected':''}>${esc(c)}</option>`).join('')}</select></label>
+  <label><span class="lbl">What you offer</span><textarea id="sDescS" required minlength="10" maxlength="400" placeholder="Services, experience, when you work…">${esc(s.description||'')}</textarea></label>
+  <div class="g2"><label><span class="lbl">Phone</span><input id="sPhone" required inputmode="tel" value="${esc(s.phone||'')}" placeholder="07… or 01472…"></label>
+  <label><span class="lbl">Price (optional)</span><input id="sPriceN" maxlength="60" value="${esc(s.price_note||'')}" placeholder="e.g. From £30"></label></div>
+  <div><span class="lbl">Areas you cover</span><div class="seg" style="grid-template-columns:repeat(2,minmax(0,1fr))">${AREAS.map(t=>`<button type="button" data-varea="${t}" aria-pressed="${(s.areas||TOWNS).includes(t)}">${t}</button>`).join('')}</div></div>
+  <label><span class="lbl">Website (optional)</span><input id="sWeb" inputmode="url" value="${esc(s.website||'')}" placeholder="https://"></label>
+  <p style="margin:0;font-size:13px;color:var(--mut)">${s.id?'':'After you save, you pay by card through Stripe. Your ad goes live as soon as the payment is confirmed. '}Only list services you are qualified and insured to provide.</p>
+  <button class="btn">${s.id?'Save changes':'Continue to payment'}</button>${s.id?'<button type="button" class="report danger" data-act="svcdel" data-id="'+s.id+'">Delete this ad</button>':''}</form>`);
+}
+function openAdmin(){
+ const pend=services.filter(s=>!live(s));
+ pickSheet('Admin: service ads',`<p style="margin:0;color:var(--mut)">Ads switch on by themselves when Stripe confirms payment. Use this if someone paid another way, or to switch one off.</p><div class="alist">${services.map(s=>`<div class="arow"><span class="aopen"><b>${esc(s.business_name)}</b><small>${esc(s.category)} · ${live(s)?'Live until '+new Date(s.paid_until).toLocaleDateString('en-GB'):'Not live'}</small></span><button class="adel" data-adm1="${s.id}">+1 month</button>${live(s)?`<button class="adel" data-admoff="${s.id}">Off</button>`:''}</div>`).join('')||'<div class="empty" style="margin:0">No ads yet.</div>'}</div>`);
+}
+
 // ===== Man & van =====
 let vanItem=null;
 const VSIZES=['Small van','Medium van','Large van','Luton van'];
 const vRating=id=>{const r=vanRevs.filter(v=>v.van_id===id);return r.length?{avg:r.reduce((a,v)=>a+v.stars,0)/r.length,n:r.length}:null};
 const ukPhone=p=>String(p||'').replace(/[^0-9+]/g,'').replace(/^\+44/,'0').replace(/^44(7)/,'0$1');
 async function loadVans(){if(!sb)return;const [a,b]=await Promise.all([sb.from('vans').select('*').order('created_at',{ascending:true}).limit(200),sb.from('van_reviews').select('*').limit(2000)]);vans=a.data||[];vanRevs=b.data||[];await loadNames(vanRevs.map(r=>r.reviewer_id));renderVans()}
+const vPics=v=>(Array.isArray(v.photos)?v.photos:[]).map(safeUrl).filter(Boolean);
+function drawVDrafts(){const el=$('#vPhotos');if(!el)return;el.innerHTML=vDrafts.map((d,k)=>`<div class="pthumb"><img src="${d.u}" alt="Photo ${k+1}">${k?'':'<span>Cover</span>'}<button type="button" data-vrmpic="${k}" aria-label="Remove photo">✕</button></div>`).join('');$('#vPhotoTxt').textContent=vDrafts.length>=12?'12 photos added':vDrafts.length?`Add more photos (${vDrafts.length}/12)`:'Add photos of your van (up to 12)';$('#vPhoto').disabled=vDrafts.length>=12}
 function vanCard(v){
  const r=vRating(v.id),mine=me&&v.user_id===me.id,it=vanItem&&items.find(i=>i.id==vanItem);
  const msg=`Hi ${v.business_name}, I found you on GY Hub.${it?` Could you collect "${it.title}" from ${it.seller?.town||'the seller'}?`:' I need something moved.'} When are you free, and how much would it be?`;
  const wa='https://wa.me/44'+v.phone.slice(1)+'?text='+encodeURIComponent(msg);
  return `<div class="van${v.active?'':' off'}"><div class="vtop"><span class="vic"><svg width="34" height="34" viewBox="0 0 32 32" aria-hidden="true"><path d="M2 9h17v13H2zM19 13h6l4 5v4H19z" fill="#fff"/><circle cx="8" cy="23" r="3" fill="#10223a"/><circle cx="24" cy="23" r="3" fill="#10223a"/></svg></span><span style="flex:1;min-width:0"><b>${esc(v.business_name)}</b>${r?`<span class="rt">★ ${r.avg.toFixed(1)} <small>(${r.n})</small></span>`:'<span class="rt none">No reviews yet</span>'}</span>${v.price_from!=null?`<span class="vprice"><small>from</small>£${Number(v.price_from)}</span>`:''}</div>
  <div class="wmeta"><span>${esc(v.van_size)}</span>${v.two_person?'<span>2 people</span>':''}${(v.areas||[]).map(a=>`<span>${esc(a)}</span>`).join('')}</div>
+ ${vPics(v).length?`<button type="button" class="vcover" data-vpic="${v.id}" data-k="0" aria-label="Van photos"><img src="${vPics(v)[0]}" alt="Photo of the van" loading="lazy"></button>${vPics(v).length>1?`<div class="wpics" style="margin:0">${vPics(v).slice(1).map((u,k)=>`<button type="button" data-vpic="${v.id}" data-k="${k+1}" aria-label="Photo ${k+2}"><img src="${u}" alt="" loading="lazy"></button>`).join('')}</div>`:''}`:''}
  ${v.note?`<p>${esc(v.note)}</p>`:''}
  ${mine?`<button class="btn dark" data-v="msgs">Your jobs (${jobs.filter(j=>j.van_id===v.id&&['requested','quoted'].includes(j.status)).length} open)</button><div class="acts"><button class="btn ghost" data-act="vanform">Edit</button><button class="btn ghost" data-vanactive="${v.id}">${v.active?'Pause listing':'Show again'}</button></div>`:`<button class="btn" data-quote="${v.id}">Request a quote</button><div class="vacts"><a class="btn wa" href="${wa}" target="_blank" rel="noopener">WhatsApp</a><a class="btn ghost" href="tel:${esc(v.phone)}" aria-label="Call ${esc(v.phone)}">Call</a></div>${r?`<button class="report" data-vanrevs="${v.id}">See ${r.n} review${r.n>1?'s':''}</button>`:''}<small class="vnote">Only customers who book through GY Hub can leave a review.</small>`}
  </div>`;
@@ -1014,13 +1097,15 @@ function openVanForm(){
  pickSheet(v.id?'Edit your van':'List your van',`<form class="form" id="vanForm" style="margin:0;border:0;padding:0">
   <label><span class="lbl">Business or display name</span><input id="vName" required maxlength="50" value="${esc(v.business_name||'')}" placeholder="e.g. Dave's Man &amp; Van"></label>
   <label><span class="lbl">Mobile number (customers will see it)</span><input id="vPhone" required inputmode="tel" value="${esc(v.phone||'')}" placeholder="07…"></label>
-  <div><span class="lbl">Areas you cover</span><div class="seg" style="grid-template-columns:repeat(3,minmax(0,1fr))">${TOWNS.map(t=>`<button type="button" data-varea="${t}" aria-pressed="${(v.areas||TOWNS).includes(t)}">${t}</button>`).join('')}</div></div>
+  <div><span class="lbl">Areas you cover</span><div class="seg" style="grid-template-columns:repeat(2,minmax(0,1fr))">${AREAS.map(t=>`<button type="button" data-varea="${t}" aria-pressed="${(v.areas||TOWNS).includes(t)}">${t}</button>`).join('')}</div></div>
   <div class="g2"><label><span class="lbl">Van size</span><select id="vSize">${VSIZES.map(s=>`<option${v.van_size===s?' selected':''}>${s}</option>`).join('')}</select></label>
   <label><span class="lbl">Prices from (£)</span><input id="vFrom" type="number" min="0" max="1000" inputmode="numeric" value="${v.price_from??''}" placeholder="e.g. 25"></label></div>
   <label class="chk"><input type="checkbox" id="vTwo"${v.two_person?' checked':''}> Two people for heavy items</label>
+  <label class="photo sm"><span id="vPhotoTxt">Add photos of your van (up to 12)</span><input type="file" id="vPhoto" accept="image/*" multiple></label><div class="photos" id="vPhotos"></div>
   <label><span class="lbl">Short note (optional)</span><textarea id="vNote" maxlength="200" placeholder="Evenings and weekends, blankets and straps included…">${esc(v.note||'')}</textarea></label>
   <p style="margin:0;font-size:13px;color:var(--mut)">Free during launch. Your number is shown publicly so customers can call or WhatsApp you.</p>
-  <button class="btn">${v.id?'Save changes':'List my van'}</button>${v.id?'<button type="button" class="report danger" data-act="vandel">Remove my van</button>':''}</form>`);
+  <button class="btn" id="vBtn">${v.id?'Save changes':'List my van'}</button>${v.id?'<button type="button" class="report danger" data-act="vandel">Remove my van</button>':''}</form>`);
+ vDrafts=vPics(v).map(u=>({u,url:u}));drawVDrafts();$('#vPhoto').onchange=e=>{for(const f of [...e.target.files]){if(vDrafts.length>=12)break;vDrafts.push({f,u:URL.createObjectURL(f)})}e.target.value='';drawVDrafts()};
 }
 function openVanReviews(id){
  const v=vans.find(x=>x.id==id);if(!v)return;const r=vanRevs.filter(x=>x.van_id==id),s=vRating(v.id),done=me&&r.some(x=>x.reviewer_id===me.id);vanStars=0;
@@ -1079,10 +1164,12 @@ function openJobRate(id){const j=jobs.find(x=>x.id==id);if(!j)return;curJob=j;jo
 
 // ===== Wanted =====
 async function loadWanted(){if(!sb)return;const {data}=await sb.from('wanted').select('*').eq('done',false).gte('created_at',new Date(Date.now()-14*864e5).toISOString()).order('created_at',{ascending:false}).limit(200);wanted=data||[];await loadNames(wanted.map(w=>w.user_id));lastAlert=-1;renderWanted();renderBell()}
+const wPics=w=>(Array.isArray(w.photos)?w.photos:[]).map(safeUrl).filter(Boolean);
+function drawWDrafts(){const el=$('#wPhotos');if(!el)return;el.innerHTML=wDrafts.map((d,k)=>`<div class="pthumb"><img src="${d.u}" alt="Photo ${k+1}"><button type="button" data-wrmpic="${k}" aria-label="Remove photo">✕</button></div>`).join('');$('#wPhotoTxt').textContent=wDrafts.length>=12?'12 photos added':wDrafts.length?`Add more photos (${wDrafts.length}/12)`:'Add photos of what you want (optional, up to 12)';$('#wPhoto').disabled=wDrafts.length>=12}
 function renderWanted(){
  const el=document.getElementById('wantList');if(!el)return;
  const list=wanted.filter(w=>!w.done&&!blocked.has(w.user_id));
- el.innerHTML=list.length?list.map(w=>{const mine=me&&w.user_id===me.id;return `<div class="want"><div class="wtop"><span class="wtag">Wanted</span><small>${ago(w.created_at)}</small></div><b>${esc(w.title)}</b><div class="wmeta">${w.max_price!=null?`<span>Up to £${Number(w.max_price)}</span>`:''}${w.category?`<span>${esc(cat(w.category).n)}</span>`:''}<span>${esc(names[w.user_id]||'Neighbour')}</span></div>${w.note?`<p>${esc(w.note)}</p>`:''}${mine?`<small class="wexp">Ends in ${Math.max(1,Math.ceil((new Date(w.created_at).getTime()+14*864e5-Date.now())/864e5))} days${wMatches(w).length?` · <b>${wMatches(w).length} possible match${wMatches(w).length>1?'es':''}</b>`:''}</small><button class="btn ghost" data-wantdone="${w.id}">I found one</button>`:`<button class="btn" data-havewant="${w.id}">I have one</button>`}</div>`}).join(''):'<div class="empty">No wanted posts yet. Looking for something? Post it and neighbours who have one can sell it to you.</div>';
+ el.innerHTML=list.length?list.map(w=>{const mine=me&&w.user_id===me.id;return `<div class="want"><div class="wtop"><span class="wtag">Wanted</span><small>${ago(w.created_at)}</small></div><b>${esc(w.title)}</b><div class="wmeta">${w.max_price!=null?`<span>Up to £${Number(w.max_price)}</span>`:''}${w.category?`<span>${esc(cat(w.category).n)}</span>`:''}<span>${esc(names[w.user_id]||'Neighbour')}</span></div>${w.note?`<p>${esc(w.note)}</p>`:''}${wPics(w).length?`<div class="wpics">${wPics(w).map((u,k)=>`<button type="button" data-wpic="${w.id}" data-k="${k}" aria-label="Photo ${k+1}"><img src="${u}" alt="" loading="lazy"></button>`).join('')}</div>`:''}${mine?`<small class="wexp">Ends in ${Math.max(1,Math.ceil((new Date(w.created_at).getTime()+14*864e5-Date.now())/864e5))} days${wMatches(w).length?` · <b>${wMatches(w).length} possible match${wMatches(w).length>1?'es':''}</b>`:''}</small><button class="btn ghost" data-wantdone="${w.id}">I found one</button>`:`<button class="btn" data-havewant="${w.id}">I have one</button>`}</div>`}).join(''):'<div class="empty">No wanted posts yet. Looking for something? Post it and neighbours who have one can sell it to you.</div>';
 }
 function openWantForm(){
  if(!needAccount())return;
@@ -1090,8 +1177,10 @@ function openWantForm(){
   <label><span class="lbl">What are you looking for?</span><input id="wTitle" required maxlength="60" placeholder="e.g. Kids bike for a 6 year old"></label>
   <div class="g2"><label><span class="lbl">Up to (£)</span><input id="wMax" type="number" min="0" max="100000" inputmode="numeric" placeholder="Optional"></label>
   <label><span class="lbl">Category</span><select id="wCat"><option value="">Any</option>${CATS.filter(c=>c.id!=='free').map(c=>`<option value="${c.id}">${c.n}</option>`).join('')}</select></label></div>
+  <label class="photo sm"><span id="wPhotoTxt">Add photos of what you want (optional, up to 12)</span><input type="file" id="wPhoto" accept="image/*" multiple></label><div class="photos" id="wPhotos"></div>
   <label><span class="lbl">Details (optional)</span><textarea id="wNote" maxlength="300" placeholder="Size, colour, when you need it…"></textarea></label>
-  <button class="btn">Post wanted</button></form>`);
+  <button class="btn" id="wBtn">Post wanted</button></form>`);
+ wDrafts=[];$('#wPhoto').onchange=e=>{for(const f of [...e.target.files]){if(wDrafts.length>=12)break;wDrafts.push({f,u:URL.createObjectURL(f)})}e.target.value='';drawWDrafts()};
 }
 
 // ===== Search alerts =====
@@ -1127,6 +1216,7 @@ document.addEventListener('click',e=>{
   if(k==='sell')go('sell');
   if(k==='explore'){mode='list';if(view!=='home')go('home');render();window.scrollTo({top:0,behavior:'smooth'})}
   if(k==='wanted'){go('wanted');loadWanted()}
+  if(k==='services'){go('services');loadServices()}
   if(k==='vans'){vanTown='all';go('vans');loadVans()}
   if(k==='local'){mode='map';if(view!=='home')go('home');render()}
   if(k==='cats')pickSheet('Categories',`<div class="catgrid">${CATS.map(c=>`<button data-cat="${c.id}" aria-pressed="${F.cat===c.id}"><i style="background:${c.c}"><svg viewBox="0 0 64 64" width="34" aria-hidden="true">${c.s}</svg></i>${c.n}</button>`).join('')}</div>${F.cat!=='all'?`<button class="btn ghost" data-cat="${F.cat}">Show all categories</button>`:''}`);
@@ -1161,6 +1251,15 @@ document.addEventListener('click',async e=>{
  if(b.dataset.act==='vanform')openVanForm();
  if(b.dataset.varea){b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true')}
  if(b.dataset.vanrevs)openVanReviews(b.dataset.vanrevs);
+ if(b.dataset.scat){svcCat=b.dataset.scat;renderServices()}
+ if(b.dataset.stown){svcTown=b.dataset.stown;renderServices()}
+ if(b.dataset.act==='svcform')openSvcForm();
+ if(b.dataset.svcedit)openSvcForm(b.dataset.svcedit);
+ if(b.dataset.act==='svcdel'){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Tap again to delete. Cancel your Stripe payment too.';return}await sb.from('services').delete().eq('id',b.dataset.id);$('#dlg').hidden=true;await loadServices();toast('Ad deleted')}
+ if(b.dataset.svcpause){const s=services.find(x=>x.id==b.dataset.svcpause);if(s){const {error}=await sb.from('services').update({paused:!s.paused}).eq('id',s.id);if(!error){s.paused=!s.paused;renderServices()}}}
+ if(b.dataset.act==='admin'){await loadServices();openAdmin()}
+ if(b.dataset.adm1){const s=services.find(x=>x.id==b.dataset.adm1);const base=s&&live(s)?new Date(s.paid_until).getTime():Date.now();const {error}=await sb.from('services').update({paid_until:new Date(base+31*864e5).toISOString()}).eq('id',b.dataset.adm1);if(error)return toast('Could not update');await loadServices();openAdmin();toast('Ad is live for another month')}
+ if(b.dataset.admoff){const {error}=await sb.from('services').update({paid_until:new Date().toISOString()}).eq('id',b.dataset.admoff);if(error)return toast('Could not update');await loadServices();openAdmin()}
  if(b.dataset.quote)openQuote(b.dataset.quote);
  if(b.dataset.job)openJob(b.dataset.job);
  if(b.dataset.jobdone){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Tap again: job is finished';return}jobSet({status:'done'},'✓ Job marked as done. Thanks for booking!')}
@@ -1201,15 +1300,27 @@ document.addEventListener('submit',async e=>{
   const phone=ukPhone($('#vPhone').value);if(!/^07[0-9]{9}$/.test(phone))return toast('Enter a UK mobile number starting 07');
   const areas=[...document.querySelectorAll('[data-varea][aria-pressed=true]')].map(x=>x.dataset.varea);if(!areas.length)return toast('Choose at least one area');
   const fr=$('#vFrom').value;const row={user_id:me.id,business_name:$('#vName').value.trim(),phone,areas,van_size:$('#vSize').value,price_from:fr===''?null:Math.max(0,Math.min(1000,Math.round(+fr))),two_person:$('#vTwo').checked,note:$('#vNote').value.trim()||null};
+  const btn=$('#vBtn'),bt=btn.textContent;btn.disabled=true;try{const ph=[];for(let k=0;k<vDrafts.length;k++){const d=vDrafts[k];if(d.url){ph.push(d.url);continue}btn.textContent=`Uploading photo ${k+1} of ${vDrafts.length}…`;const blob=await shrink(d.f);const path=`${me.id}/v${Date.now()}-${k}.jpg`;const up=await sb.storage.from('photos').upload(path,blob,{contentType:'image/jpeg'});if(up.error)throw up.error;ph.push(sb.storage.from('photos').getPublicUrl(path).data.publicUrl)}row.photos=ph.length?ph:null}catch(_){btn.disabled=false;btn.textContent=bt;return toast('A photo could not upload. Try again.')}btn.disabled=false;btn.textContent=bt;
   const old=vans.find(x=>x.user_id===me.id);
   const {error}=old?await sb.from('vans').update(row).eq('id',old.id):await sb.from('vans').insert(row);
   if(error)return toast('Could not save. Check your details.');$('#dlg').hidden=true;await loadVans();toast(old?'Saved':'Your van is listed')}
+ if(f.id==='svcForm'){
+  const phone=String($('#sPhone').value).replace(/[^0-9+]/g,'').replace(/^\+44/,'0');if(!/^0[1237][0-9]{8,9}$/.test(phone))return toast('Enter a UK phone number');
+  const areas=[...document.querySelectorAll('#svcForm [data-varea][aria-pressed=true]')].map(x=>x.dataset.varea);if(!areas.length)return toast('Choose at least one area');
+  const web=$('#sWeb').value.trim();if(web&&!/^https:\/\//.test(web))return toast('Website must start with https://');
+  const row={business_name:$('#sName').value.trim(),category:$('#sCatS').value,description:$('#sDescS').value.trim(),phone,areas,price_note:$('#sPriceN').value.trim()||null,website:web||null};
+  if(row.description.length<10)return toast('Tell people a bit more about your service');
+  const id=f.dataset.id;let saved;
+  if(id){const {error}=await sb.from('services').update(row).eq('id',id);if(error)return toast('Could not save');saved=services.find(x=>x.id==id)}
+  else{const {data,error}=await sb.from('services').insert({...row,user_id:me.id}).select().single();if(error)return toast('Could not save. Check your details.');saved=data}
+  $('#dlg').hidden=true;await loadServices();go('services');
+  if(!id&&saved){const l=payLink(saved);if(l){toast('Opening secure payment…');setTimeout(()=>{location.href=l},600)}else toast('Saved. Payments open soon.')}else toast('Saved')}
  if(f.id==='quoteForm'){const row={van_id:+f.dataset.van,customer_id:me.id,listing_id:vanItem||null,pickup:$('#qFrom').value.trim(),dropoff:$('#qTo').value.trim(),when_text:$('#qWhen').value.trim()||null,details:$('#qDet').value.trim()||null};const {data,error}=await sb.from('van_jobs').insert(row).select().single();if(error)return toast('Could not send. You can have up to 10 open requests.');if(!jobs.some(x=>x.id===data.id))jobs.unshift(data);data.status=data.status||'requested';curJob=data;await jobSay(`Hi! Could you give me a price to move this from ${row.pickup} to ${row.dropoff}${row.when_text?', '+row.when_text:''}?`);openJob(data.id);toast('Request sent')}
  if(f.id==='jobMsgForm'){const v=$('#jobIn').value.trim();if(!v)return;$('#jobIn').value='';jobSay(v)}
  if(f.id==='jobQuoteForm'){const q=Math.round(+$('#jqIn').value);if(!($('#jqIn').value!==''&&q>=0&&q<=5000))return toast('Enter your price in pounds');jobSet({status:'quoted',quote:q},`My price for this job is £${q}.`)}
  if(f.id==='jobRateForm'){if(!jobStars)return;const j=curJob;const {error}=await sb.from('van_reviews').insert({van_id:j.van_id,job_id:j.id,reviewer_id:me.id,stars:jobStars,comment:$('#jrTxt').value.trim()||null});if(error)return toast('Could not post the review');await loadVans();openJob(j.id);toast('Thanks for your review')}
  if(f.id==='vanRevForm'){if(!vanStars)return;const {error}=await sb.from('van_reviews').insert({van_id:+f.dataset.van,reviewer_id:me.id,stars:vanStars,comment:$('#vRevTxt').value.trim()||null});if(error)return toast('Could not post the review');await loadVans();openVanReviews(f.dataset.van);toast('Thanks for your review')}
- if(f.id==='wantForm'){const mx=$('#wMax').value;const row={user_id:me.id,title:$('#wTitle').value.trim(),max_price:mx===''?null:Math.max(0,Math.round(+mx)),category:$('#wCat').value||null,note:$('#wNote').value.trim()||null};const {data,error}=await sb.from('wanted').insert(row).select().single();if(error)return toast('Could not post. You can have up to 10 open wanted posts.');wanted.unshift(data);await loadNames([me.id]);renderWanted();$('#dlg').hidden=true;toast('Your wanted post is live')}
+ if(f.id==='wantForm'){const mx=$('#wMax').value;const row={user_id:me.id,title:$('#wTitle').value.trim(),max_price:mx===''?null:Math.max(0,Math.round(+mx)),category:$('#wCat').value||null,note:$('#wNote').value.trim()||null};if(wDrafts.length){const btn=$('#wBtn');btn.disabled=true;try{const ph=[];for(let k=0;k<wDrafts.length;k++){btn.textContent=`Uploading photo ${k+1} of ${wDrafts.length}…`;const blob=await shrink(wDrafts[k].f);const path=`${me.id}/w${Date.now()}-${k}.jpg`;const up=await sb.storage.from('photos').upload(path,blob,{contentType:'image/jpeg'});if(up.error)throw up.error;ph.push(sb.storage.from('photos').getPublicUrl(path).data.publicUrl)}row.photos=ph}catch(_){btn.disabled=false;btn.textContent='Post wanted';return toast('A photo could not upload. Try again.')}}const {data,error}=await sb.from('wanted').insert(row).select().single();if(error)return toast('Could not post. You can have up to 10 open wanted posts.');wanted.unshift(data);await loadNames([me.id]);renderWanted();$('#dlg').hidden=true;toast('Your wanted post is live')}
  if(f.id==='saveSForm'){const mp=$('#maxP').value;const row={user_id:me.id,q:F.q.trim()||null,category:F.cat!=='all'?F.cat:null,town:F.town!=='all'?F.town:null,max_price:mp===''?null:Math.max(0,Math.round(+mp))};const {data,error}=await sb.from('saved_searches').insert(row).select().single();if(error)return toast(searches.length>=20?'You can keep up to 20 alerts':'Could not save the alert');searches.unshift(data);lastAlert=-1;renderBell();$('#dlg').hidden=true;toast('Alert saved. We\'ll show new matches under the bell.')}
  if(f.id==='chatForm'){const v=$('#chatIn').value;$('#chatIn').value='';sendMsg(v)}
  if(f.id==='offerForm'){const amt=Math.round(+$('#offerIn').value);if(!(amt>0&&amt<=100000))return toast('Enter an amount in pounds');$('#offerForm').hidden=true;$('#offerIn').value='';sendMsg(`Offered £${amt}`,'offer',amt)}
@@ -1243,9 +1354,9 @@ document.addEventListener('submit',async e=>{
 $('#dlg').addEventListener('click',e=>{if(e.target.id==='dlg')$('#dlg').hidden=true});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#dlg').hidden=true});
 $('#q').addEventListener('input',e=>{F.q=e.target.value;if(view!=='home')go('home');render()});
-function drawDrafts(){$('#photos').innerHTML=drafts.map((d,k)=>`<div class="pthumb"><img src="${d.u}" alt="Photo ${k+1}">${k?'':'<span>Cover</span>'}<button type="button" data-rmpic="${k}" aria-label="Remove photo">✕</button></div>`).join('');$('#photoTxt').textContent=drafts.length>=5?'5 photos added':drafts.length?`Add more photos (${drafts.length}/5)`:'Tap to add photos (up to 5)';$('#photo').disabled=drafts.length>=5}
-$('#photo').onchange=e=>{for(const f of [...e.target.files]){if(drafts.length>=5)break;drafts.push({f,u:URL.createObjectURL(f)})}e.target.value='';drawDrafts()};
-document.addEventListener('click',e=>{const r=e.target.closest('[data-rmpic]');if(r){drafts.splice(+r.dataset.rmpic,1);drawDrafts()}});
+function drawDrafts(){$('#photos').innerHTML=drafts.map((d,k)=>`<div class="pthumb"><img src="${d.u}" alt="Photo ${k+1}">${k?'':'<span>Cover</span>'}<button type="button" data-rmpic="${k}" aria-label="Remove photo">✕</button></div>`).join('');$('#photoTxt').textContent=drafts.length>=12?'12 photos added':drafts.length?`Add more photos (${drafts.length}/12)`:'Tap to add photos (up to 12)';$('#photo').disabled=drafts.length>=12}
+$('#photo').onchange=e=>{for(const f of [...e.target.files]){if(drafts.length>=12)break;drafts.push({f,u:URL.createObjectURL(f)})}e.target.value='';drawDrafts()};
+document.addEventListener('click',e=>{const q=e.target.closest('[data-wrmpic]');if(q){wDrafts.splice(+q.dataset.wrmpic,1);drawWDrafts();return}const q2=e.target.closest('[data-vrmpic]');if(q2){vDrafts.splice(+q2.dataset.vrmpic,1);drawVDrafts();return}const vp=e.target.closest('[data-vpic]');if(vp){const x=vans.find(y=>y.id==vp.dataset.vpic);if(x){pickSheet(esc(x.business_name),`<div class="gal" id="wGal">${vPics(x).map(u=>`<img src="${u}" alt="">`).join('')}</div>`);const g=$('#wGal');if(g)requestAnimationFrame(()=>{g.scrollLeft=g.clientWidth*(+vp.dataset.k)})}return}const v=e.target.closest('[data-wpic]');if(v){const w=wanted.find(x=>x.id==v.dataset.wpic);if(w){pickSheet(esc(w.title),`<div class="gal" id="wGal">${wPics(w).map(u=>`<img src="${u}" alt="">`).join('')}</div>`);const g=$('#wGal');if(g)requestAnimationFrame(()=>{g.scrollLeft=g.clientWidth*(+v.dataset.k)})}return}const r=e.target.closest('[data-rmpic]');if(r){drafts.splice(+r.dataset.rmpic,1);drawDrafts()}});
 render();init();
 }
 </script>
