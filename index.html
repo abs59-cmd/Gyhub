@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>GY Hub</title>
+<meta name="description" content="Buy and sell with your neighbours in Grimsby, Cleethorpes and Immingham.">
+<meta name="theme-color" content="#4fb3e8">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="GY Hub">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 34'%3E%3Crect width='34' height='34' rx='10' fill='%2310223a'/%3E%3Cpath d='M8 16l9-7 9 7v10H8z' fill='%234fb3e8'/%3E%3Cpath d='M14 26v-6h6v6' fill='%23ff7a1a'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+
+:root{color-scheme:light dark;--sky:#4fb3e8;--ink:light-dark(#10223a,#e9f2fb);--bg:light-dark(#ffffff,#0b1726);--soft:light-dark(#f2f7fb,#12233a);--line:light-dark(#e2ebf3,#20374f);--mut:light-dark(#5a6e84,#98aec5);--or:#ff7a1a;--band:light-dark(#4fb3e8,#103552);--bandink:light-dark(#0c1c30,#ffffff);--ok:#14916a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+h1,h2,.brand,.pr,.meta b{font-family:Outfit,Inter,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+
+header{background:var(--band);color:var(--bandink);padding:calc(14px + env(safe-area-inset-top)) 0 26px}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:20px}
+.brand svg{flex:none}
+.where{font-size:13px;font-weight:500;background:rgba(255,255,255,.28);border-radius:30px;padding:4px 12px}
+h1{font-size:clamp(30px,7.6vw,44px);line-height:1.06;margin:18px 0 6px;font-weight:700;letter-spacing:-.02em}
+.sub{margin:0 0 16px;font-size:16px;opacity:.9}
+.search{position:relative;display:block}
+.search input{width:100%;border:0;border-radius:16px;min-height:54px;padding:0 16px 0 48px;font-size:16px;background:#fff;color:#10223a;box-shadow:0 8px 24px rgba(12,28,48,.18)}
+.search svg{position:absolute;left:16px;top:17px;color:#10223a}
+
+
+main{padding:18px 0 24px}
+.view[hidden]{display:none}
+.cats{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px}
+@media(max-width:640px){.cats{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.cat{border:1.5px solid var(--line);background:var(--bg);border-radius:16px;padding:10px 2px 8px;display:grid;justify-items:center;gap:4px;font-size:12.5px;font-weight:500;min-height:84px;line-height:1.2;text-align:center}
+.cat i{width:40px;height:40px;border-radius:12px;display:grid;place-items:center}
+.cat[aria-pressed=true]{border-color:var(--ink);background:var(--soft)}
+.filters{display:flex;gap:8px;overflow-x:auto;padding:12px 0 2px;scrollbar-width:none}
+.f{flex:none;border:1.5px solid var(--line);background:var(--bg);border-radius:30px;padding:6px 14px;min-height:44px;font-size:14px;font-weight:500}
+.f[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.sep{flex:none;width:1px;background:var(--line);margin:6px 2px}
+.head{display:flex;justify-content:space-between;align-items:baseline;margin:18px 0 10px;gap:10px;flex-wrap:wrap}
+.head h2{margin:0;font-size:21px;font-weight:600}
+.head small{color:var(--mut);font-size:13px}
+
+
+.shops{display:flex;gap:10px;overflow-x:auto;padding:2px 0 4px;scrollbar-width:none}
+.shop{flex:none;width:210px;display:flex;gap:10px;align-items:center;border:1.5px solid var(--line);background:var(--bg);border-radius:16px;padding:10px;text-align:left}
+.shop[aria-pressed=true]{border-color:var(--ink);background:var(--soft)}
+.shop .lg{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;color:#fff;font-family:Outfit,sans-serif;font-weight:700;font-size:18px;flex:none}
+.shop b{display:block;font-size:14px;line-height:1.25}
+.shop small{color:var(--mut);font-size:12px}
+.feat{position:absolute;top:10px;left:10px;background:var(--or);color:#fff;font-size:12px;font-weight:600;border-radius:8px;padding:2px 8px}
+.biz{background:var(--ok);color:#fff;font-size:11px;font-weight:600;border-radius:6px;padding:0 6px;margin-left:4px}
+
+
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(165px,100%),1fr));gap:14px}
+.item{position:relative}
+.ph{aspect-ratio:4/5;border-radius:18px;display:grid;place-items:center;position:relative;overflow:hidden}
+.ph img{width:100%;height:100%;object-fit:cover}
+.ph svg{width:54%;height:auto}
+.cond{position:absolute;bottom:10px;left:10px;background:rgba(255,255,255,.94);color:#10223a;font-size:12px;font-weight:600;border-radius:8px;padding:2px 8px}
+.sold{position:absolute;inset:0;background:rgba(12,28,48,.62);color:#fff;display:grid;place-items:center;font-weight:700;font-size:20px}
+.hrt{position:absolute;top:8px;right:8px;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.94);display:grid;place-items:center;border:0;z-index:2}
+.open{all:unset;cursor:pointer;display:grid;gap:8px;border-radius:18px;width:100%}
+.open:focus-visible{outline:3px solid var(--or);outline-offset:3px}
+.meta{display:grid;padding:0 2px}
+.meta b{font-size:19px;line-height:1.3;font-weight:600}
+.meta .t{font-size:15px;line-height:1.35;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.meta small{color:var(--mut);font-size:13px;display:flex;gap:4px;align-items:center}
+.meta small svg{flex:none;color:var(--ok)}
+.empty{text-align:center;color:var(--mut);padding:36px 12px;grid-column:1/-1;background:var(--soft);border-radius:18px}
+
+
+.form{display:grid;gap:16px;margin-top:4px}
+.form h2{margin:4px 0 0;font-size:26px}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.lbl{display:block;font-size:14px;color:var(--mut);font-weight:500;margin-bottom:4px}
+input,select,textarea{background:var(--soft);border:1.5px solid var(--line);border-radius:14px;padding:10px 14px;min-height:50px;font-size:16px;width:100%}
+textarea{min-height:96px;resize:vertical}
+.step{display:flex;gap:10px;align-items:center;font-weight:600}
+.step span{width:28px;height:28px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-size:14px;flex:none}
+.verify{border:1.5px solid var(--line);border-radius:18px;padding:14px;display:grid;gap:10px}
+.verify.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 8%,transparent)}
+.vrow{display:flex;gap:8px}
+.vmsg{font-size:14px;font-weight:500;color:var(--mut)}
+.photo{border:2px dashed var(--line);border-radius:18px;min-height:140px;display:grid;place-items:center;text-align:center;color:var(--mut);cursor:pointer;overflow:hidden;position:relative;background:var(--soft)}
+.photo img{max-height:260px;width:100%;object-fit:cover}
+.photo input{position:absolute;inset:0;opacity:0;cursor:pointer;min-height:0}
+.seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.seg button{border:1.5px solid var(--line);background:var(--bg);border-radius:12px;min-height:46px;font-size:14px;font-weight:500}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn{border:0;border-radius:16px;min-height:52px;padding:0 20px;font-weight:600;font-size:16px;background:var(--or);color:#fff}
+.btn.ghost{background:transparent;border:1.5px solid var(--line);color:var(--ink)}
+.btn.dark{background:var(--ink);color:var(--bg)}
+.btn:disabled{opacity:.4;cursor:default}
+.warn{font-size:14px;background:color-mix(in srgb,var(--or) 12%,transparent);border-radius:14px;padding:10px 14px;border-left:4px solid var(--or);margin:0}
+
+
+.thread{display:flex;gap:12px;align-items:center;padding:12px;border-radius:16px;border:1px solid var(--line);background:var(--bg);width:100%;text-align:left}
+.thread .mini{width:56px;height:56px;border-radius:12px;display:grid;place-items:center;flex:none;overflow:hidden}
+.thread .mini svg{width:70%}
+.thread .mini img{width:100%;height:100%;object-fit:cover}
+.thread b{display:block}
+.thread small{color:var(--mut);display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.list{display:grid;gap:10px}
+
+
+.promo{margin-top:22px;background:var(--ink);color:var(--bg);border-radius:20px;padding:18px;display:grid;gap:8px}
+.promo h3{margin:0;font:600 21px/1.2 Outfit,sans-serif}
+.promo p{margin:0;opacity:.85;font-size:15px}
+.owner{margin-top:22px;border:1.5px dashed var(--line);border-radius:20px;padding:16px;display:grid;gap:12px}
+.owner h3{margin:0;font:600 18px/1.2 Outfit,sans-serif}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.kpis div{background:var(--soft);border-radius:14px;padding:10px}
+.kpis b{display:block;font:700 22px/1.1 Outfit,sans-serif}
+.kpis b.big{color:var(--or)}
+.kpis small{color:var(--mut);font-size:12px}
+.split{display:flex;height:12px;border-radius:6px;overflow:hidden;background:var(--soft)}
+.split span{display:block}
+.keys{display:flex;gap:14px;font-size:13px;color:var(--mut);flex-wrap:wrap}
+.keys i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}
+
+
+nav{position:fixed;bottom:0;left:0;right:0;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(12px);border-top:1px solid var(--line);z-index:10;padding-bottom:env(safe-area-inset-bottom)}
+nav .wrap{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:center}
+nav button{border:0;background:none;min-height:64px;display:grid;justify-items:center;align-content:center;gap:2px;font-size:12px;font-weight:500;color:var(--mut);position:relative}
+nav button[aria-current=true]{color:var(--ink)}
+nav button[aria-current=true] svg{color:var(--or)}
+nav .plus span{width:46px;height:46px;border-radius:16px;background:var(--or);color:#fff;display:grid;place-items:center}
+nav .dot{position:absolute;top:8px;left:calc(50% + 6px);background:var(--or);color:#fff;font-size:11px;border-radius:10px;padding:0 6px;line-height:18px}
+nav .dot[hidden]{display:none}
+
+
+.dlg{position:fixed;inset:0;background:rgba(6,16,30,.55);display:grid;align-items:end;z-index:20}
+.dlg[hidden]{display:none}
+.sheet{background:var(--bg);border-radius:24px 24px 0 0;max-width:760px;width:100%;margin:0 auto;max-height:94vh;overflow-y:auto;padding-bottom:env(safe-area-inset-bottom)}
+.sheet .ph{aspect-ratio:16/11;border-radius:0}
+.sheet .ph svg{width:34%}
+.sb{padding:18px 16px 20px;display:grid;gap:14px}
+.sb h2{margin:0;font-size:23px;line-height:1.25;font-weight:600}
+.pr{font-size:32px;font-weight:700;line-height:1}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.facts div{background:var(--soft);border-radius:14px;padding:8px 10px}
+.facts small{display:block;color:var(--mut);font-size:12px}
+.facts b{font-size:15px;font-weight:600}
+.seller{display:flex;gap:12px;align-items:center;border:1px solid var(--line);border-radius:16px;padding:12px}
+.av{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-weight:700;color:#fff;flex:none}
+.vb{color:var(--ok);font-weight:600;font-size:13px}
+.spots{display:grid;gap:6px;margin:0;padding:0;list-style:none}
+.spots li{display:flex;gap:10px;align-items:center;font-size:15px}
+.spots li::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--sky);flex:none}
+.chat{display:grid;gap:6px;max-height:220px;overflow-y:auto;padding:2px}
+.msg{max-width:80%;padding:7px 13px;border-radius:16px;font-size:15px}
+.msg.me{background:var(--sky);color:#0c1c30;justify-self:end;border-bottom-right-radius:4px}
+.msg.them{background:var(--soft);justify-self:start;border-bottom-left-radius:4px}
+.quick{display:flex;gap:6px;flex-wrap:wrap}
+.quick button{border:1.5px solid var(--line);background:var(--bg);border-radius:20px;padding:4px 14px;min-height:40px;font-size:14px}
+.acts{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.opt{border:2px solid var(--line);background:var(--bg);border-radius:16px;padding:14px;display:grid;gap:2px;text-align:left;position:relative}
+.opt b{font:600 18px Outfit,sans-serif}
+.opt span{font-size:22px;font-weight:600;color:var(--or)}
+.opt em{position:absolute;top:10px;right:10px;font-style:normal;font-size:11px;font-weight:600;background:var(--ok);color:#fff;border-radius:6px;padding:0 6px}
+.opt[aria-pressed=true]{border-color:var(--or);background:color-mix(in srgb,var(--or) 7%,transparent)}
+.x{position:absolute;top:calc(12px + env(safe-area-inset-top));left:12px;width:42px;height:42px;border-radius:50%;border:0;background:rgba(255,255,255,.94);color:#10223a;font-size:24px;line-height:1;z-index:2}
+.toast{position:fixed;bottom:calc(96px + env(safe-area-inset-bottom));left:16px;right:16px;max-width:460px;margin:0 auto;background:var(--ink);color:var(--bg);border-radius:14px;padding:12px 16px;font-weight:500;z-index:30;text-align:center}
+.toast[hidden]{display:none}
+
+.banner{background:var(--or);color:#fff;font-size:14px;font-weight:500;padding:8px 16px;text-align:center}
+.banner[hidden]{display:none}
+.acct{border:0;background:rgba(255,255,255,.28);color:inherit;border-radius:30px;padding:4px 14px;min-height:36px;font-size:14px;font-weight:600}
+.loading{text-align:center;color:var(--mut);padding:30px;grid-column:1/-1}
+.report{background:none;border:0;color:var(--mut);text-decoration:underline;font-size:14px;justify-self:start;min-height:40px}
+
+.mode{display:inline-flex;background:var(--soft);border-radius:12px;padding:3px;gap:2px}
+.mode button{border:0;background:none;border-radius:9px;min-height:38px;padding:0 14px;font-weight:600;font-size:14px;color:var(--mut)}
+.mode button[aria-pressed=true]{background:var(--bg);color:var(--ink);box-shadow:0 1px 4px rgba(16,34,58,.15)}
+.mapbox{border-radius:20px;overflow:hidden;border:1px solid var(--line);margin-bottom:14px;background:light-dark(#eef5e9,#15263a)}
+.mapbox[hidden]{display:none}
+.mapbox svg{display:block;width:100%;height:auto}
+.mapbox .pin{cursor:pointer}
+.mapbox .pin:focus-visible circle{stroke:var(--or);stroke-width:4}
+.mapnote{font-size:13px;color:var(--mut);padding:8px 14px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center}
+.mapnote button{border:0;background:var(--ink);color:var(--bg);border-radius:10px;min-height:36px;padding:0 12px;font-size:13px;font-weight:600}
+.spots a{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+</style>
+</head>
+<body>
+<div class="banner" id="banner" hidden>Not connected to the database yet.</div>
+<header>
+  <div class="wrap">
+    <div class="bar">
+      <div class="brand"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="10" fill="#10223a"/><path d="M8 16l9-7 9 7v10H8z" fill="#4fb3e8"/><path d="M14 26v-6h6v6" fill="#ff7a1a"/></svg>GY Hub</div>
+      <button class="acct" id="acct">Sign in</button>
+    </div>
+    <h1>Buy and sell with your neighbours.</h1>
+    <p class="sub">Grimsby, Cleethorpes and Immingham. Every seller confirms a local postcode.</p>
+    <label class="search"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M13 13l5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><input id="q" type="search" placeholder="Sofa, iPhone, pram, bike…" aria-label="Search"></label>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="view" id="v-home">
+    <div class="cats" id="cats"></div>
+    <div class="filters" id="filters"></div>
+    <div class="head"><h2 id="count">All listings</h2><div class="mode"><button data-mode="list">List</button><button data-mode="map">Map</button></div></div>
+    <div class="mapbox" id="map" hidden></div>
+    <div class="grid" id="grid"><div class="loading">Loading listings…</div></div>
+  </section>
+
+  <section class="view" id="v-sell" hidden>
+    <form class="form" id="sellForm">
+      <h2>Sell an item</h2>
+      <label class="photo"><span id="photoTxt">Tap to add a photo</span><input type="file" id="photo" accept="image/*"></label>
+      <label><span class="lbl">Title</span><input id="sTitle" required maxlength="60" placeholder="e.g. Grey 3-seater sofa"></label>
+      <label><span class="lbl">Category</span><select id="sCat"></select></label>
+      <div><span class="lbl">Condition</span><div class="seg" id="sCond"></div></div>
+      <label><span class="lbl">Price (£), 0 for free</span><input id="sPrice" type="number" min="0" max="100000" step="1" value="20" required inputmode="numeric"></label>
+      <label><span class="lbl">Description</span><textarea id="sDesc" maxlength="400" placeholder="Brand, size, what's included, any marks…"></textarea></label>
+      <button class="btn" type="submit" id="sBtn">Post listing</button>
+    </form>
+  </section>
+
+  <section class="view" id="v-msgs" hidden>
+    <div class="head"><h2>Messages</h2></div>
+    <div class="list" id="threads"></div>
+  </section>
+
+  <section class="view" id="v-mine" hidden>
+    <div class="head"><h2>My listings</h2></div>
+    <div class="grid" id="myGrid"></div>
+    <div class="head"><h2>Saved</h2><small>On this phone</small></div>
+    <div class="grid" id="savedGrid"></div>
+  </section>
+</main>
+
+<nav aria-label="Main">
+  <div class="wrap">
+    <button data-v="home" aria-current="true"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>Browse</button>
+    <button data-v="sell" class="plus"><span><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M11 4v14M4 11h14" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></span>Sell</button>
+    <button data-v="msgs"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>Messages<span class="dot" id="msgDot" hidden></span></button>
+    <button data-v="mine"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-8-5.2-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 9c0 5.8-8 11-8 11z" fill="none" stroke="currentColor" stroke-width="2"/></svg>My items</button>
+  </div>
+</nav>
+
+<div class="dlg" id="dlg" hidden role="dialog" aria-modal="true"><div class="sheet" id="sheet"></div></div>
+<div class="toast" id="toast" hidden role="status"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script>
+{
+// ===== Paste your Supabase details here =====
+const SUPABASE_URL = 'https://qryyyjagzgkhahblhflz.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_-OFBIDfl-d8VFgduJjFXpA_GO5UJuhD';
+// =============================================
+
+const TOWNS=['Grimsby','Cleethorpes','Immingham'];
+const SPOTS={Grimsby:['Freshney Place main entrance','A busy supermarket car park, daytime'],Cleethorpes:['Market Place','Seafront near the pier'],Immingham:['Civic Centre car park','Town centre shops']};
+const CONDS=['New','Like new','Good','Fair'];
+const CATS=[
+ {id:'fur',n:'Furniture',c:'#c98a4b',s:'<rect x="10" y="26" width="44" height="14" rx="4" fill="#fff"/><rect x="14" y="18" width="36" height="10" rx="3" fill="#10223a"/><rect x="8" y="28" width="8" height="18" rx="3" fill="#fff"/><rect x="48" y="28" width="8" height="18" rx="3" fill="#fff"/><path d="M14 46v6M50 46v6" stroke="#fff" stroke-width="3"/>'},
+ {id:'ele',n:'Electronics',c:'#2a8fc7',s:'<rect x="20" y="8" width="24" height="48" rx="5" fill="#fff"/><rect x="23" y="13" width="18" height="34" rx="2" fill="#10223a"/><circle cx="32" cy="51" r="2" fill="#10223a"/>'},
+ {id:'clo',n:'Clothing',c:'#e0507a',s:'<path d="M24 10l-12 8 5 8 5-3v31h20V23l5 3 5-8-12-8c-1 4-4 7-8 7s-7-3-8-7z" fill="#fff"/>'},
+ {id:'kid',n:'Baby & kids',c:'#7a5cc7',s:'<path d="M12 30h36c0 10-8 16-18 16S12 40 12 30z" fill="#fff"/><path d="M48 30c0-11-7-18-17-18v18" fill="#ff7a1a"/><path d="M48 30l6-10h5" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="19" cy="52" r="5" fill="#fff"/><circle cx="42" cy="52" r="5" fill="#fff"/>'},
+ {id:'veh',n:'Vehicles',c:'#10223a',s:'<path d="M8 40l5-12a5 5 0 0 1 4-3h30a5 5 0 0 1 4 3l5 12v9H8z" fill="#4fb3e8"/><path d="M17 29l-3 9h36l-3-9z" fill="#fff"/><circle cx="18" cy="49" r="5" fill="#fff"/><circle cx="46" cy="49" r="5" fill="#fff"/>'},
+ {id:'home',n:'Home & garden',c:'#14916a',s:'<path d="M32 56V32" stroke="#fff" stroke-width="3"/><path d="M32 38c-11 0-15-9-15-18 9 0 15 7 15 18zM32 34c0-11 7-18 16-18 0 9-5 18-16 18z" fill="#fff"/><path d="M20 56h24l-3-9H23z" fill="#ff7a1a"/>'},
+ {id:'spt',n:'Sports',c:'#ff7a1a',s:'<circle cx="18" cy="44" r="10" fill="none" stroke="#fff" stroke-width="4"/><circle cx="46" cy="44" r="10" fill="none" stroke="#fff" stroke-width="4"/><path d="M18 44l9-18h14l5 18M27 26h-6M41 26l-3-8h6" stroke="#10223a" stroke-width="3.5" fill="none" stroke-linejoin="round"/>'},
+ {id:'free',n:'Free stuff',c:'#4fb3e8',s:'<rect x="12" y="26" width="40" height="9" rx="2" fill="#fff"/><rect x="15" y="35" width="34" height="20" rx="2" fill="#fff"/><path d="M32 26v29" stroke="#ff7a1a" stroke-width="4"/><path d="M32 26c-6-10-16-8-12-2 2 3 12 2 12 2zM32 26c6-10 16-8 12-2-2 3-12 2-12 2z" fill="#ff7a1a"/>'}
+];
+const COLS=['#ff7a1a','#2a8fc7','#10223a','#e0507a','#14916a','#7a5cc7'];
+const $=s=>document.querySelector(s);
+const DIST={DN40:[95,72,'Immingham'],DN41:[128,122,'Healing'],DN39:[42,42,'Killingholme'],DN38:[30,175,'Barnetby'],DN37:[160,220,'Laceby'],DN34:[192,160,'W Grimsby','l'],DN31:[226,108,'Grimsby','a'],DN32:[264,160,'E Grimsby','a'],DN33:[222,202,'Scartho'],DN35:[300,178,'Cleethorpes'],DN36:[282,238,'Humberston']};
+let mode='list';
+function drawMap(list){
+ const by={};for(const i of list){const d=((i)=>i.seller?.postcode_district)(i);if(d)by[d]=(by[d]||0)+1}
+ const pins=Object.entries(DIST).map(([d,[x,y,n,pos]])=>{const c=by[d]||0,r=c?14+Math.min(c,8)*2:7,on=F.pc===d;
+  return `<g class="pin" data-pc="${d}" tabindex="0" role="button" aria-label="${n}, ${c} items"><circle cx="${x}" cy="${y}" r="${r}" fill="${on?'#ff7a1a':c?'#10223a':'#9db2c8'}" stroke="#fff" stroke-width="2.5"/>${c?`<text x="${x}" y="${y+4.5}" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">${c}</text>`:''}<text x="${pos==='r'?x+r+4:pos==='l'?x-r-4:x}" y="${pos==='a'?y-r-6:pos?y+4:y+r+13}" text-anchor="${pos==='r'?'start':pos==='l'?'end':'middle'}" font-size="11" font-weight="600" fill="currentColor">${n}</text></g>`}).join('');
+ $('#map').innerHTML=`<svg viewBox="0 0 360 290" style="color:var(--ink)" aria-label="Map of items by area"><path d="M0 0H360V290H338L322 220L322 172L292 122L232 92L130 48L60 22L0 12Z" fill="light-dark(#bfe2f5,#0f3550)"/><text x="230" y="40" font-size="13" font-style="italic" fill="#2a8fc7">Humber Estuary</text><text x="338" y="262" font-size="12" font-style="italic" fill="#2a8fc7" transform="rotate(-80 338 262)">North Sea</text><path d="M95 72L128 122L192 160L226 108M192 160L222 202L282 238M226 108L264 160L300 178M128 122L160 220" stroke="light-dark(#d6dfcc,#22405c)" stroke-width="5" fill="none" stroke-linecap="round"/>${pins}</svg>
+ <div class="mapnote"><span>${F.pc?`Showing ${DIST[F.pc][2]} (${F.pc})`:'Tap an area to see its items. Areas are approximate, never exact addresses.'}</span>${F.pc?'<button data-pc="">Show all areas</button>':''}</div>`;
+}
+document.addEventListener('keydown',e=>{const g=e.target.closest&&e.target.closest('.pin');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();g.dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
+document.addEventListener('click',e=>{const g=e.target.closest('[data-pc]');if(g){F.pc=g.dataset.pc&&F.pc!==g.dataset.pc?g.dataset.pc:null;render()}const m=e.target.closest('[data-mode]');if(m){mode=m.dataset.mode;render()}});
+const mapLink=(s,t)=>`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(s+', '+t)}`;
+
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const cat=k=>CATS.find(c=>c.id===k)||CATS[0];
+const price=p=>p?'£'+Number(p).toLocaleString('en-GB'):'Free';
+const ago=t=>{const h=Math.round((Date.now()-new Date(t))/36e5);return h<1?'Just now':h<24?`${h}h ago`:`${Math.round(h/24)}d ago`};
+const art=k=>`<svg viewBox="0 0 64 64" aria-hidden="true">${cat(k).s}</svg>`;
+const safeUrl=u=>typeof u==='string'&&u.startsWith('https://')?esc(u):'';
+const heart=on=>`<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-8-5.2-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 9c0 5.8-8 11-8 11z" fill="${on?'#ff7a1a':'none'}" stroke="${on?'#ff7a1a':'#10223a'}" stroke-width="2"/></svg>`;
+const tick='<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="7" fill="currentColor"/><path d="M4 7l2 2 4-4" stroke="#fff" stroke-width="1.8" fill="none"/></svg>';
+const colOf=id=>COLS[[...String(id)].reduce((a,c)=>a+c.charCodeAt(0),0)%COLS.length];
+
+let sb=null,me=null,profile=null,items=[],msgs=[],F={cat:'all',town:'all',q:''},sort='new',cond='Like new',view='home',cur=null,curBuyer=null,draftFile=null;
+let saved=new Set();try{saved=new Set(JSON.parse(localStorage.getItem('saved')||'[]'))}catch(e){}
+const keepSaved=()=>{try{localStorage.setItem('saved',JSON.stringify([...saved]))}catch(e){}};
+let tt;function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,3000)}
+
+const ph=i=>`<div class="ph" style="background:${cat(i.category).c}">${safeUrl(i.photo_url)?`<img src="${safeUrl(i.photo_url)}" alt="" loading="lazy">`:art(i.category)}<span class="cond">${esc(i.condition)}</span>${i.sold?'<div class="sold">Sold</div>':''}</div>`;
+const card=i=>`<article class="item"><button class="hrt" data-save="${i.id}" aria-label="Save">${heart(saved.has(i.id))}</button><button class="open" data-open="${i.id}">${ph(i)}<div class="meta"><b>${price(i.price)}</b><span class="t">${esc(i.title)}</span><small>${tick}${esc(i.seller?.town)} · ${ago(i.created_at)}</small></div></button></article>`;
+
+$('#cats').innerHTML=CATS.map(c=>`<button class="cat" data-cat="${c.id}"><i style="background:${c.c}"><svg viewBox="0 0 64 64" width="30" aria-hidden="true">${c.s}</svg></i>${c.n}</button>`).join('');
+$('#filters').innerHTML=[['all','All areas'],...TOWNS.map(t=>[t,t])].map(([v,n])=>`<button class="f" data-town="${v}">${n}</button>`).join('')+'<span class="sep"></span>'+[['new','Newest'],['low','Price: low to high'],['high','Price: high to low']].map(([v,n])=>`<button class="f" data-sort="${v}">${n}</button>`).join('');
+$('#sCat').innerHTML=CATS.map(c=>`<option value="${c.id}">${c.n}</option>`).join('');
+$('#sCond').innerHTML=CONDS.map(c=>`<button type="button" data-cond="${c}">${c}</button>`).join('');
+
+function render(){
+ document.querySelectorAll('[data-cat]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.cat===F.cat));
+ document.querySelectorAll('[data-town]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.town===F.town));
+ document.querySelectorAll('[data-sort]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.sort===sort));
+ document.querySelectorAll('[data-cond]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.cond===cond));
+ const q=F.q.trim().toLowerCase();
+ const list=items.filter(i=>(F.cat==='all'||i.category===F.cat||(F.cat==='free'&&!i.price))&&(!F.pc||((i)=>i.seller?.postcode_district)(i)===F.pc)&&(F.town==='all'||i.seller?.town===F.town)&&(!q||(i.title+' '+(i.description||'')).toLowerCase().includes(q)))
+  .sort((a,b)=>(a.sold-b.sold)||(sort==='low'?a.price-b.price:sort==='high'?b.price-a.price:new Date(b.created_at)-new Date(a.created_at)));
+ document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===mode));$('#map').hidden=mode!=='map';if(mode==='map')drawMap(items.filter(i=>(F.cat==='all'||i.category===F.cat)&&!i.sold));
+ $('#count').textContent=(F.cat==='all'?'All listings':cat(F.cat).n)+` (${list.length})`;
+ $('#grid').innerHTML=list.length?list.map(card).join(''):`<div class="empty">${items.length?'Nothing matches. Try another category or town.':'No listings yet. Be the first: tap Sell below.'}</div>`;
+ const my=items.filter(i=>me&&i.seller_id===me.id),sv=items.filter(i=>saved.has(i.id));
+ $('#myGrid').innerHTML=!me?`<div class="empty">Sign in to see your listings.</div>`:my.length?my.map(card).join(''):`<div class="empty">You haven't posted anything yet.</div>`;
+ $('#savedGrid').innerHTML=sv.length?sv.map(card).join(''):`<div class="empty">Tap the heart on any item to save it here.</div>`;
+ renderThreads();
+ $('#acct').textContent=me?(profile?profile.name:'Finish profile'):'Sign in';
+}
+function threads(){
+ const m=new Map();
+ for(const x of msgs){const k=x.listing_id+':'+x.buyer_id;m.set(k,x)}
+ return [...m.values()].sort((a,b)=>new Date(b.created_at)-new Date(a.created_at));
+}
+function renderThreads(){
+ const th=threads();
+ $('#msgDot').hidden=!th.length;$('#msgDot').textContent=th.length;
+ $('#threads').innerHTML=!me?`<div class="empty">Sign in to message sellers.</div>`:th.length?th.map(x=>{const i=items.find(i=>i.id===x.listing_id);if(!i)return'';const other=i.seller_id===me.id?'A buyer':i.seller?.name;return `<button class="thread" data-thread="${x.listing_id}:${esc(x.buyer_id)}"><span class="mini" style="background:${cat(i.category).c}">${safeUrl(i.photo_url)?`<img src="${safeUrl(i.photo_url)}" alt="">`:art(i.category)}</span><span style="flex:1;min-width:0"><b>${esc(other)} · ${esc(i.title)}</b><small>${esc(x.body)}</small></span></button>`}).join(''):`<div class="empty">When you message a seller, the chat shows up here.</div>`;
+}
+function go(v){
+ if((v==='sell'||v==='msgs')&&!needAccount())return;
+ view=v;document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===v));document.querySelectorAll('.view').forEach(s=>s.hidden=s.id!=='v-'+v);window.scrollTo({top:v==='home'?0:document.querySelector('main').offsetTop-8});
+}
+function needAccount(){if(!sb){toast('Not connected to the database yet');return false}if(!me){openSignIn();return false}if(!profile){openProfile();return false}return true}
+
+// ===== Sheets =====
+const closeBtn='<button type="button" class="btn ghost" data-act="close" style="min-height:44px">Close</button>';
+function sheet(html){$('#sheet').innerHTML=html;$('#dlg').hidden=false}
+function openSignIn(){
+ sheet(`<form class="sb" id="signForm" style="padding-top:22px"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h2>Sign in</h2>${closeBtn}</div>
+ <p style="margin:0">We'll email you a sign-in link. No password needed.</p>
+ <label><span class="lbl">Email</span><input id="email" type="email" required autocomplete="email" placeholder="you@example.com"></label>
+ <button class="btn">Email me a link</button><p class="vmsg" id="signMsg"></p></form>`);
+}
+function openProfile(){
+ sheet(`<form class="sb" id="profForm" style="padding-top:22px"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h2>${profile?'Your profile':'One last step'}</h2>${closeBtn}</div>
+ <p style="margin:0">Only people with a Grimsby, Cleethorpes or Immingham postcode (DN31 to DN41) can sell here. Buyers see your postcode district, never your full address.</p>
+ <label><span class="lbl">First name</span><input id="pName" required maxlength="40" value="${esc(profile?.name||'')}" autocomplete="given-name"></label>
+ <label><span class="lbl">Postcode</span><input id="pc" required placeholder="DN35 8AB" autocomplete="postal-code" value="${esc(profile?.postcode_district||'')}"></label>
+ <p class="vmsg" id="pcMsg"></p>
+ <button class="btn">Save</button>${me?'<button type="button" class="report" data-act="signout">Sign out</button>':''}</form>`);
+}
+function chatHtml(i,buyer){
+ const list=msgs.filter(m=>m.listing_id===i.id&&m.buyer_id===buyer);
+ return list.map(m=>`<div class="msg ${m.sender_id===me.id?'me':'them'}">${esc(m.body)}</div>`).join('');
+}
+function openItem(i,buyer){
+ cur=i;const mine=me&&i.seller_id===me.id;curBuyer=mine?buyer||null:me?.id||null;
+ let actions='';
+ if(mine&&!buyer)actions=`<div class="acts"><button class="btn dark" data-act="sold">${i.sold?'Mark as available':'Mark as sold'}</button><button class="btn ghost" data-act="del">Delete</button></div>`;
+ else if(!me)actions=`<button class="btn" data-act="signin">Sign in to message ${esc(i.seller?.name)}</button>`;
+ else if(profile)actions=`<div><span class="lbl">${mine?'Chat with buyer':'Message '+esc(i.seller?.name)}</span><div class="chat" id="chat">${chatHtml(i,curBuyer)}</div></div>
+  ${mine?'':`<div class="quick">${['Is this still available?','Would you take less?','Can I collect today?'].map(q=>`<button data-q="${q}">${q}</button>`).join('')}</div>`}
+  <form class="acts" id="chatForm"><input id="chatIn" maxlength="500" placeholder="Write a message…" aria-label="Message"><button class="btn">Send</button></form>`;
+ else actions=`<button class="btn" data-act="profile">Finish your profile to message</button>`;
+ const seat=/car seat/i.test(i.title)?`<p class="warn">Buying a second-hand car seat? Only buy one if you know its history and it has never been in an accident.</p>`:'';
+ sheet(`<div style="position:relative">${ph(i)}<button class="x" data-act="close" aria-label="Close">×</button></div>
+ <div class="sb">
+  <div><div class="pr">${price(i.price)}</div><h2>${esc(i.title)}</h2></div>
+  <div class="facts"><div><small>Condition</small><b>${esc(i.condition)}</b></div><div><small>Category</small><b>${esc(cat(i.category).n)}</b></div><div><small>Posted</small><b>${ago(i.created_at)}</b></div></div>
+  ${i.description?`<p style="margin:0;white-space:pre-line">${esc(i.description)}</p>`:''}${seat}
+  <div class="seller"><div class="av" style="background:${colOf(i.seller_id)}">${esc((i.seller?.name||'?')[0])}</div><div><b>${esc(i.seller?.name)}</b><br><span class="vb">✓ Local · ${esc(i.seller?.postcode_district)}, ${esc(i.seller?.town)}</span></div></div>
+  <div><span class="lbl">Suggested safe meet-up spots in ${esc(i.seller?.town)}</span><ul class="spots">${(SPOTS[i.seller?.town]||[]).map(s=>`<li><a href="${mapLink(s,i.seller?.town)}" target="_blank" rel="noopener">${esc(s)}</a></li>`).join('')}</ul></div>
+  ${actions}
+  ${me&&!mine?'<button class="report" data-act="report">Report this listing</button>':''}
+ </div>`);
+ const c=$('#chat');if(c)c.scrollTop=c.scrollHeight;
+}
+
+// ===== Data =====
+async function loadListings(){
+ const {data,error}=await sb.from('listings').select('*, seller:profiles(name,town,postcode_district)').order('created_at',{ascending:false}).limit(500);
+ if(error){$('#grid').innerHTML=`<div class="empty">Couldn't load listings. Check your connection and refresh.</div>`;return}
+ items=data;render();
+}
+async function loadMsgs(){if(!me){msgs=[];return}const {data}=await sb.from('messages').select('*').order('created_at').limit(1000);msgs=data||[];render()}
+async function loadProfile(){if(!me){profile=null;return}const {data}=await sb.from('profiles').select('*').eq('id',me.id).maybeSingle();profile=data}
+async function onSession(s){me=s?.user||null;await loadProfile();await loadMsgs();render();if(me&&!profile)openProfile()}
+
+async function init(){
+ if(!window.supabase||SUPABASE_URL.startsWith('PASTE')){$('#banner').hidden=false;$('#grid').innerHTML='<div class="empty">Not connected to the database yet.</div>';return}
+ sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+ const {data:{session}}=await sb.auth.getSession();
+ await onSession(session);
+ sb.auth.onAuthStateChange((ev,s)=>{if(ev==='SIGNED_IN'||ev==='SIGNED_OUT')onSession(s)});
+ await loadListings();
+ sb.channel('live').on('postgres_changes',{event:'*',schema:'public',table:'listings'},()=>loadListings())
+  .on('postgres_changes',{event:'INSERT',schema:'public',table:'messages'},p=>{if(!me)return;if(!msgs.some(m=>m.id===p.new.id))msgs.push(p.new);render();if(cur&&!$('#dlg').hidden&&p.new.listing_id===cur.id&&$('#chat')){$('#chat').innerHTML=chatHtml(cur,curBuyer);$('#chat').scrollTop=1e6}})
+  .subscribe();
+}
+
+async function sendMsg(t){
+ t=t.trim();if(!t||!cur||!curBuyer)return;
+ const {data,error}=await sb.from('messages').insert({listing_id:cur.id,buyer_id:curBuyer,sender_id:me.id,body:t}).select().single();
+ if(error){toast('Message not sent. Try again.');return}
+ if(!msgs.some(m=>m.id===data.id))msgs.push(data);render();$('#chat').innerHTML=chatHtml(cur,curBuyer);$('#chat').scrollTop=1e6;
+}
+async function shrink(file){
+ const img=await createImageBitmap(file);const s=Math.min(1,1280/Math.max(img.width,img.height));
+ const c=document.createElement('canvas');c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+ return new Promise(r=>c.toBlob(r,'image/jpeg',.82));
+}
+
+// ===== Events =====
+document.addEventListener('click',async e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.v)go(b.dataset.v);
+ if(b.dataset.cat){F.cat=F.cat===b.dataset.cat?'all':b.dataset.cat;render()}
+ if(b.dataset.town){F.town=b.dataset.town;render()}
+ if(b.dataset.sort){sort=b.dataset.sort;render()}
+ if(b.dataset.cond){cond=b.dataset.cond;render()}
+ if(b.dataset.save){const n=+b.dataset.save;saved.has(n)?saved.delete(n):saved.add(n);keepSaved();render();toast(saved.has(n)?'Saved to My items':'Removed from saved')}
+ if(b.dataset.open)openItem(items.find(i=>i.id==b.dataset.open));
+ if(b.dataset.thread){const [l,u]=b.dataset.thread.split(':');openItem(items.find(i=>i.id==l),u)}
+ if(b.dataset.q)sendMsg(b.dataset.q);
+ if(b.id==='acct'){if(!sb)toast('Not connected to the database yet');else if(!me)openSignIn();else openProfile()}
+ const a=b.dataset.act;
+ if(a==='close')$('#dlg').hidden=true;
+ if(a==='signin')openSignIn();
+ if(a==='profile')openProfile();
+ if(a==='signout'){await sb.auth.signOut();$('#dlg').hidden=true;toast('Signed out')}
+ if(a==='sold'){const {error}=await sb.from('listings').update({sold:!cur.sold}).eq('id',cur.id);if(error)return toast('Could not update');cur.sold=!cur.sold;render();openItem(cur)}
+ if(a==='del'){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Tap again to delete';return}const {error}=await sb.from('listings').delete().eq('id',cur.id);if(error)return toast('Could not delete');items=items.filter(i=>i!==cur);$('#dlg').hidden=true;render();toast('Listing deleted')}
+ if(a==='report'){sheet(`<form class="sb" id="repForm" style="padding-top:22px"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h2>Report listing</h2>${closeBtn}</div><label><span class="lbl">What's wrong?</span><textarea id="repWhy" required maxlength="300" placeholder="e.g. Looks like a scam, asked me to pay by bank transfer first"></textarea></label><button class="btn">Send report</button></form>`)}
+});
+document.addEventListener('submit',async e=>{
+ const f=e.target;e.preventDefault();
+ if(f.id==='chatForm'){const v=$('#chatIn').value;$('#chatIn').value='';sendMsg(v)}
+ if(f.id==='signForm'){const {error}=await sb.auth.signInWithOtp({email:$('#email').value.trim(),options:{emailRedirectTo:location.origin+location.pathname}});$('#signMsg').textContent=error?'Something went wrong. Check the email and try again.':'Check your email and tap the link to sign in.'}
+ if(f.id==='profForm'){
+  const m=$('#pc').value.toUpperCase().trim().match(/^DN\s?(\d{2})(\s|$|\d)/);const d=m?+m[1]:0;
+  if(!(d>=31&&d<=41)){$('#pcMsg').textContent="That postcode isn't in Grimsby, Cleethorpes or Immingham.";$('#pcMsg').style.color='var(--or)';return}
+  const row={id:me.id,name:$('#pName').value.trim(),postcode_district:'DN'+d,town:d===35||d===36?'Cleethorpes':d===40||d===41?'Immingham':'Grimsby'};
+  const {error}=await sb.from('profiles').upsert(row);if(error){$('#pcMsg').textContent='Could not save. Try again.';return}
+  profile=row;$('#dlg').hidden=true;render();toast('Welcome, '+row.name);loadListings();
+ }
+ if(f.id==='repForm'){const {error}=await sb.from('reports').insert({listing_id:cur.id,reporter_id:me.id,reason:$('#repWhy').value.trim()});$('#dlg').hidden=true;toast(error?'Could not send report':'Thanks. We will check it.')}
+ if(f.id==='sellForm'){
+  if(!needAccount())return;
+  const btn=$('#sBtn');btn.disabled=true;btn.textContent='Posting…';
+  try{
+   let photo_url=null;
+   if(draftFile){const blob=await shrink(draftFile);const path=`${me.id}/${Date.now()}.jpg`;const up=await sb.storage.from('photos').upload(path,blob,{contentType:'image/jpeg'});if(up.error)throw up.error;photo_url=sb.storage.from('photos').getPublicUrl(path).data.publicUrl}
+   const p=Math.max(0,Math.round(+$('#sPrice').value||0));
+   const {error}=await sb.from('listings').insert({seller_id:me.id,title:$('#sTitle').value.trim(),price:p,category:p?$('#sCat').value:'free',condition:cond,description:$('#sDesc').value.trim()||null,photo_url});
+   if(error)throw error;
+   f.reset();draftFile=null;$('#photoTxt').textContent='Tap to add a photo';await loadListings();go('home');toast('Your listing is live');
+  }catch(err){toast('Could not post. Check your details and try again.')}
+  btn.disabled=false;btn.textContent='Post listing';
+ }
+});
+$('#dlg').addEventListener('click',e=>{if(e.target.id==='dlg')$('#dlg').hidden=true});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#dlg').hidden=true});
+$('#q').addEventListener('input',e=>{F.q=e.target.value;if(view!=='home')go('home');render()});
+$('#photo').onchange=e=>{const f=e.target.files[0];if(!f)return;draftFile=f;$('#photoTxt').innerHTML=`<img src="${URL.createObjectURL(f)}" alt="Item photo">`};
+render();init();
+}
+</script>
+</body>
+</html>
