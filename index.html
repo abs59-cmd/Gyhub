@@ -496,6 +496,23 @@ button.seller{width:100%;cursor:pointer;color:var(--ink);font:inherit}
 .popbus div{display:flex;align-items:center;gap:6px;font-size:13px}.popbus .ln{background:#10223a;color:#fff;border-radius:6px;padding:2px 6px;font-weight:700;font-size:12px;min-width:26px;text-align:center}.popbus em{margin-left:auto;font-style:normal;color:#667}
 .mvid{width:100%;max-height:360px;border-radius:12px;background:#000;display:block}
 .vbadge{position:absolute;left:10px;bottom:10px;width:30px;height:30px;border-radius:50%;background:rgba(0,0,0,.6);color:#fff;display:grid;place-items:center;font-size:12px}
+.phead{display:grid;justify-items:center;text-align:center;gap:6px;margin-top:-6px}
+.phead h2{margin:4px 0 0;font-size:26px}.pmeta{margin:0;color:var(--mut);font-size:14px}
+.pav{position:relative;width:96px;height:96px;border-radius:50%;display:grid;place-items:center;color:#fff;font:700 40px/1 Outfit,Inter,sans-serif;cursor:pointer;box-shadow:0 0 0 4px var(--card),0 0 0 6px var(--line)}
+.pav img{width:100%;height:100%;object-fit:cover;border-radius:50%}.pav input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.pcam{position:absolute;right:-2px;bottom:-2px;width:32px;height:32px;border-radius:50%;background:var(--ink);color:var(--card);display:grid;place-items:center;pointer-events:none}.pcam svg{width:17px;height:17px}
+.pstats{display:grid;grid-template-columns:repeat(3,1fr);background:var(--soft);border-radius:16px;padding:12px 6px;text-align:center}
+.pstats div+div{border-left:1px solid var(--line)}.pstats b{display:block;font:700 22px/1.1 Outfit,Inter,sans-serif}.pstats small{color:var(--mut);font-size:13px}
+.ptiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ptile{display:grid;justify-items:start;gap:6px;text-align:left;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:16px;padding:14px;position:relative}
+.ptile b{font-size:16px}.ptile small{position:absolute;top:14px;right:14px;color:var(--mut);font-weight:700}.ptile svg{color:var(--or)}
+.psec{margin:8px 0 -4px;font:700 18px Outfit,Inter,sans-serif}
+.chk.sw{justify-content:space-between;flex-direction:row-reverse;border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.chk.sw span{display:grid;gap:2px}.chk.sw small{color:var(--mut);font-size:13px}
+.chk.sw input{appearance:none;-webkit-appearance:none;width:50px;height:30px;border-radius:999px;background:var(--line);position:relative;flex:none;cursor:pointer;transition:background .2s;margin:0}
+.chk.sw input::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .2s}
+.chk.sw input:checked{background:#22c55e}.chk.sw input:checked::after{transform:translateX(20px)}
+.ic.av{overflow:hidden}.acimg{width:100%;height:100%;object-fit:cover;border-radius:50%}
 .smedia{display:grid;gap:6px}.smedia video{width:100%;max-height:360px;border-radius:12px;background:#000}
 .vidprev{display:grid;gap:6px}.vidprev video{width:100%;max-height:240px;border-radius:12px;background:#000}
 .sst.on{background:#e2f6ee;color:#0e6b4d}.sst.wait{background:#fff1e5;color:#b45200}
@@ -726,7 +743,7 @@ function render(){
  $('#myGrid').innerHTML=!me?`<div class="empty">Sign in to see your listings.</div>`:my.length?my.map(card).join(''):`<div class="empty">You haven't posted anything yet.</div>`;
  $('#savedGrid').innerHTML=sv.length?sv.map(card).join(''):`<div class="empty">Tap the heart on any item to save it here.</div>`;
  renderThreads();
- $('#acct').innerHTML=me&&profile?esc(String(profile.name||'?')[0].toUpperCase()):'<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';$('#acct').classList.toggle('on',!!(me&&profile));
+ $('#acct').innerHTML=me&&profile?(safeUrl(profile.avatar_url)?`<img class="acimg" src="${safeUrl(profile.avatar_url)}" alt="">`:esc(String(profile.name||'?')[0].toUpperCase())):'<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';$('#acct').classList.toggle('on',!!(me&&profile));
  $('#hello').hidden=!!me;
 }
 function threads(){
@@ -765,20 +782,50 @@ function openSignIn(){
  <button class="btn">Email me a link</button><p class="vmsg" id="signMsg"></p></form>`);
 }
 function openProfile(){
- sheet(`<form class="sb" id="profForm" style="padding-top:22px"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h2>${profile?'Your profile':'One last step'}</h2>${closeBtn}</div>
- <p style="margin:0">Only people with a Grimsby, Cleethorpes or Immingham postcode (DN31 to DN41) can sell here. Buyers see your postcode district, never your full address.</p>
- <label><span class="lbl">First name</span><input id="pName" required maxlength="40" value="${esc(profile?.name||'')}" autocomplete="given-name"></label>
+ const today=new Date().toISOString().slice(0,10),aw=isAway(profile?.away_until);
+ const settings=`<label><span class="lbl">First name</span><input id="pName" required maxlength="40" value="${esc(profile?.name||'')}" autocomplete="given-name"></label>
  <label><span class="lbl">Postcode</span><input id="pc" required placeholder="DN35 8AB" autocomplete="postal-code" value="${esc(profile?.postcode_district||'')}"></label>
- <label class="chk"><input type="checkbox" id="pAway"${isAway(profile?.away_until)?' checked':''}> Holiday mode: I'm away</label>
- <label id="pAwayRow"${isAway(profile?.away_until)?'':' hidden'}><span class="lbl">Back on</span><input type="date" id="pAwayD" value="${esc(isAway(profile?.away_until)?profile.away_until:'')}" min="${new Date().toISOString().slice(0,10)}"></label>
+ <label class="chk sw"><input type="checkbox" role="switch" id="pAway"${aw?' checked':''}><span><b>Holiday mode</b><small>Shows buyers you're away and may reply late</small></span></label>
+ <label id="pAwayRow"${aw?'':' hidden'}><span class="lbl">Back on</span><input type="date" id="pAwayD" value="${esc(aw?profile.away_until:'')}" min="${today}"></label>
  <p class="vmsg" id="pcMsg"></p>
- <button class="btn">Save</button>
- ${profile&&blocked.size?`<div id="blockList"><span class="lbl">Blocked people</span><div class="alist">${[...blocked].map(u=>`<div class="arow"><span class="aopen"><b>${esc(names[u]||'Someone')}</b></span><button type="button" class="adel" data-unblock="${esc(u)}" aria-label="Unblock">Unblock</button></div>`).join('')}</div></div>`:''}
+ <button class="btn">${profile?'Save changes':'Save'}</button>`;
+ if(!profile){sheet(`<form class="sb" id="profForm" style="padding-top:22px"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h2>One last step</h2>${closeBtn}</div>
+ <p style="margin:0">Only people with a Grimsby, Cleethorpes or Immingham postcode (DN31 to DN41) can sell here. Buyers see your postcode district, never your full address.</p>${settings}
  <div class="legal"><button type="button" data-legal="privacy">Privacy Policy</button><button type="button" data-legal="terms">Terms of Use</button></div>
+ ${me?'<button type="button" class="report" data-act="signout">Sign out</button>':''}</form>`);return}
+ const my=items.filter(i=>i.seller_id===me.id),r=rating(me.id),likes=my.reduce((a,i)=>a+likeN(i.id),0),av=safeUrl(profile.avatar_url);
+ const since=profile.created_at?new Date(profile.created_at).toLocaleDateString('en-GB',{month:'long',year:'numeric'}):'';
+ const tile=(act,ic,t,n)=>`<button type="button" class="ptile" data-ptile="${act}">${ic}<b>${t}</b>${n!=null?`<small>${n}</small>`:''}</button>`;
+ const I=d=>`<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+ sheet(`<form class="sb" id="profForm" style="padding-top:22px">
+ <div style="display:flex;justify-content:flex-end">${closeBtn}</div>
+ <div class="phead">
+  <label class="pav" style="background:${colOf(me.id)}" aria-label="Change profile photo">${av?`<img src="${av}" alt="">`:esc(String(profile.name||'?')[0].toUpperCase())}<input type="file" id="pAv" accept="image/*"><span class="pcam">${I('<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>')}</span></label>
+  <h2>${esc(profile.name)}</h2>
+  <span class="vb">✓ Local · ${esc(profile.postcode_district)}, ${esc(profile.town)}</span>
+  <p class="pmeta">${r?`<span class="rt">★ ${r.avg.toFixed(1)}</span> · ${r.n} review${r.n>1?'s':''}`:'No reviews yet'}${since?` · Member since ${since}`:''}</p>
+  ${aw?`<p class="awaynote" style="width:100%">Holiday mode is on until ${dShort(profile.away_until)}</p>`:''}
+ </div>
+ <div class="pstats"><div><b>${my.filter(i=>!i.sold).length}</b><small>For sale</small></div><div><b>${my.filter(i=>i.sold).length}</b><small>Sold</small></div><div><b>${likes}</b><small>Likes</small></div></div>
+ <div class="ptiles">
+  ${tile('mine',I('<path d="M4 7h16v13H4z"/><path d="M9 7V4h6v3"/>'),'My listings',my.length)}
+  ${tile('liked',I('<path d="M7 10v11H3V10zM7 10l4-8c1.7 0 3 1.3 3 3v4h5.5a2 2 0 0 1 2 2.4l-1.6 8A2 2 0 0 1 17.9 21H7"/>'),'Liked',myLikes.size)}
+  ${tile('ads',I('<path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M16 8a5 5 0 0 1 0 8"/>'),'My ads',services.filter(x=>x.user_id===me.id).length)}
+  ${tile('msgs',I('<path d="M4 5h16v11H9l-5 4z"/>'),'Messages',null)}
+ </div>
+ <h3 class="psec">Settings</h3>
+ ${settings}
+ ${blocked.size?`<div id="blockList"><span class="lbl">Blocked people</span><div class="alist">${[...blocked].map(u=>`<div class="arow"><span class="aopen"><b>${esc(names[u]||'Someone')}</b></span><button type="button" class="adel" data-unblock="${esc(u)}" aria-label="Unblock">Unblock</button></div>`).join('')}</div></div>`:''}
  ${isAdmin?'<button type="button" class="btn dark" data-act="admin">Admin: service ads</button>':''}
- ${me?'<button type="button" class="report" data-act="signout">Sign out</button>':''}
- ${profile?'<button type="button" class="report danger" data-act="delacct">Delete my account</button>':''}</form>`);
+ <div class="legal"><button type="button" data-legal="privacy">Privacy Policy</button><button type="button" data-legal="terms">Terms of Use</button></div>
+ <button type="button" class="report" data-act="signout">Sign out</button>
+ <button type="button" class="report danger" data-act="delacct">Delete my account</button></form>`);
+ $('#pAv').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;toast('Uploading photo…');
+  try{const blob=await shrink(f);const path=`${me.id}/avatar-${Date.now()}.jpg`;const up=await sb.storage.from('photos').upload(path,blob,{contentType:'image/jpeg'});if(up.error)throw up.error;
+   const url=sb.storage.from('photos').getPublicUrl(path).data.publicUrl;const {error}=await sb.from('profiles').update({avatar_url:url}).eq('id',me.id);if(error)throw error;
+   profile.avatar_url=url;render();openProfile();toast('Profile photo updated')}catch(err){toast('Could not update the photo: '+(err.message||'try again'))}};
 }
+function openLiked(){const l=items.filter(i=>myLikes.has(i.id));pickSheet('Liked',l.length?`<div class="grid">${l.map(card).join('')}</div>`:'<div class="empty" style="margin:0">Tap Like on any item and it shows up here.</div>')}
 function bubbles(i,buyer){
  const list=msgs.filter(m=>m.listing_id===i.id&&m.buyer_id===buyer);
  if(!list.length)return `<div class="chatempty">Say hello and ask anything about the item. Stay safe: meet in a public place and check the item before you pay.</div>`;
@@ -1382,6 +1429,7 @@ document.addEventListener('click',async e=>{
  if(b.dataset.answer){const amt=+b.dataset.amt;if(b.dataset.answer==='accept'&&cur&&!cur.reserved){sb.from('listings').update({reserved:true}).eq('id',cur.id).then(({error})=>{if(!error){cur.reserved=true;render()}})}sendMsg(b.dataset.answer==='accept'?`Offer of £${amt} accepted`:`Offer of £${amt} declined`,b.dataset.answer,amt)}
  if(b.dataset.act==='offer'){const f=$('#offerForm');f.hidden=!f.hidden;if(!f.hidden)$('#offerIn').focus()}
  if(b.dataset.q)sendMsg(b.dataset.q);
+ if(b.dataset.ptile){const t=b.dataset.ptile;$('#dlg').hidden=true;if(t==='mine')go('mine');else if(t==='liked')openLiked();else if(t==='ads')go('services');else if(t==='msgs')go('msgs');return}
  if(b.id==='acct'){if(!sb)toast('Not connected to the database yet');else if(!me)openSignIn();else openProfile()}
  const a=b.dataset.act;
  if(a==='close'){$('#dlg').hidden=true;chatOpen=false}
@@ -1435,7 +1483,7 @@ document.addEventListener('submit',async e=>{
   const aw=$('#pAway').checked?$('#pAwayD').value:'';if($('#pAway').checked&&!aw){$('#pcMsg').textContent='Choose the date you are back.';return}
   const row={id:me.id,name:$('#pName').value.trim(),postcode_district:'DN'+d,town:d===35||d===36?'Cleethorpes':d===40||d===41?'Immingham':'Grimsby',away_until:aw||null};
   const {error}=await sb.from('profiles').upsert(row);if(error){$('#pcMsg').textContent='Could not save. Try again.';return}
-  profile=row;$('#dlg').hidden=true;render();toast(aw?'Holiday mode is on until '+dShort(aw):'Saved');loadListings();
+  profile={...(profile||{}),...row};$('#dlg').hidden=true;render();toast(aw?'Holiday mode is on until '+dShort(aw):'Saved');loadListings();
  }
  if(f.id==='repForm'){const {error}=await sb.from('reports').insert({listing_id:cur.id,reporter_id:me.id,reason:$('#repWhy').value.trim()});$('#dlg').hidden=true;toast(error?'Could not send report':'Thanks. We will check it.')}
  if(f.id==='sellForm'){
