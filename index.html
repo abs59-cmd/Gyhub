@@ -708,7 +708,7 @@ function render(){
  document.querySelectorAll('[data-sort]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.sort===sort));
  document.querySelectorAll('[data-cond]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.cond===cond));
  const q=F.q.trim().toLowerCase();
- const list=items.filter(i=>!blocked.has(i.seller_id)).filter(i=>(F.cat==='all'||i.category===F.cat||(F.cat==='free'&&!i.price))&&(!F.pc||((i)=>i.seller?.postcode_district)(i)===F.pc)&&(F.town==='all'||i.seller?.town===F.town)&&(!q||(i.title+' '+(i.description||'')).toLowerCase().includes(q)))
+ const list=items.filter(i=>!blocked.has(i.seller_id)).filter(i=>(F.cat==='all'||i.category===F.cat||(F.cat==='free'&&!i.price))&&(mode!=='map'||!F.pc||i.seller?.postcode_district===F.pc)&&(F.town==='all'||i.seller?.town===F.town)&&(!q||(i.title+' '+(i.description||'')).toLowerCase().includes(q)))
   .sort((a,b)=>(a.sold-b.sold)||(sort==='low'?a.price-b.price:sort==='high'?b.price-a.price:new Date(b.created_at)-new Date(a.created_at)));
  document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===mode));$('#map').hidden=mode!=='map';if(mode==='map')drawMap(items.filter(i=>(F.cat==='all'||i.category===F.cat)&&!i.sold));
  const lbl=[F.cat!=='all'?cat(F.cat).n:null,F.town!=='all'?F.town:null].filter(Boolean);
@@ -1416,7 +1416,7 @@ document.addEventListener('submit',async e=>{
    if(error)throw error;
    if(fromWanted&&made&&fromWanted.user_id!==me.id){await sb.from('messages').insert({listing_id:made.id,buyer_id:fromWanted.user_id,sender_id:me.id,body:`Hi! I saw your wanted post for "${fromWanted.title}". I've just listed one: ${made.title} for ${made.price?'£'+made.price:'free'}.`,kind:'text'});loadMsgs()}
    fromWanted=null;$('#wantNote').hidden=true;
-   f.reset();drafts=[];drawDrafts();await loadListings();go('home');toast('Your listing is live');
+   f.reset();drafts=[];drawDrafts();await loadListings();mode='list';F.cat='all';F.town='all';go('home');toast('Your listing is live');
   }catch(err){toast('Could not post. Check your details and try again.')}
   btn.disabled=false;btn.textContent='Post listing';
  }
