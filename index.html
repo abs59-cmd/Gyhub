@@ -608,7 +608,7 @@ const SUPABASE_URL = 'https://qryyyjagzgkhahblhflz.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_-OFBIDfl-d8VFgduJjFXpA_GO5UJuhD';
 const OWNER_NAME = 'Abdul Mounam Abu-Bakr'; // your full name, shown in the Privacy Policy
 const CONTACT_EMAIL = 'hello@gyhub.uk';
-const STRIPE_SERVICE_LINK = ''; // your Stripe Payment Link for the £10/month service ad, e.g. https://buy.stripe.com/...
+const STRIPE_SERVICE_LINK = 'https://buy.stripe.com/test_bJebIU0bo1JP7S67FA5AQ00'; // your Stripe Payment Link for the £10/month service ad, e.g. https://buy.stripe.com/...
 const SERVICE_PRICE = 10; // an email you check, shown in the Privacy Policy and Terms
 const CARTO_KEY = 'cb1_5qso_1_501eb427001b3ddba9185030'; // free key from carto.com/basemaps/apikey for the modern map style
 // =============================================
@@ -1020,7 +1020,7 @@ async function openSeller(uid){
 }
 
 // ===== Services =====
-const SCATS=['Plumbing','Electrical','Cleaning','Hair & beauty','Gardening','Handyman','Car repair','Phone & computer repair','Tutoring','Food & catering','Removals & storage','Other'];
+const SCATS=['Plumbing','Electrical','Cleaning','Hair & beauty','Gardening','Handyman','Car repair','Phone & computer repair','Tutoring','Personal trainer','Food & catering','Removals & storage','Other'];
 async function loadServices(){if(!sb)return;const {data}=await sb.from('services').select('*').order('created_at',{ascending:false}).limit(300);services=data||[];renderServices()}
 async function loadAdmin(){isAdmin=false;if(!me)return;const {data}=await sb.from('admins').select('user_id').eq('user_id',me.id).maybeSingle();isAdmin=!!data}
 const live=s=>s.paid_until&&new Date(s.paid_until)>new Date()&&!s.paused;
