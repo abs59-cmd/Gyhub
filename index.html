@@ -1311,8 +1311,8 @@ document.addEventListener('submit',async e=>{
   const row={business_name:$('#sName').value.trim(),category:$('#sCatS').value,description:$('#sDescS').value.trim(),phone,areas,price_note:$('#sPriceN').value.trim()||null,website:web||null};
   if(row.description.length<10)return toast('Tell people a bit more about your service');
   const id=f.dataset.id;let saved;
-  if(id){const {error}=await sb.from('services').update(row).eq('id',id);if(error)return toast('Could not save');saved=services.find(x=>x.id==id)}
-  else{const {data,error}=await sb.from('services').insert({...row,user_id:me.id}).select().single();if(error)return toast('Could not save. Check your details.');saved=data}
+  if(id){const {error}=await sb.from('services').update(row).eq('id',id);if(error)return toast('Could not save: '+(error.message||''));saved=services.find(x=>x.id==id)}
+  else{const {data,error}=await sb.from('services').insert({...row,user_id:me.id}).select().single();if(error){console.error(error);return toast('Could not save: '+(error.message||'check your details'))}saved=data}
   $('#dlg').hidden=true;await loadServices();go('services');
   if(!id&&saved){const l=payLink(saved);if(l){toast('Opening secure payment…');setTimeout(()=>{location.href=l},600)}else toast('Saved. Payments open soon.')}else toast('Saved')}
  if(f.id==='quoteForm'){const row={van_id:+f.dataset.van,customer_id:me.id,listing_id:vanItem||null,pickup:$('#qFrom').value.trim(),dropoff:$('#qTo').value.trim(),when_text:$('#qWhen').value.trim()||null,details:$('#qDet').value.trim()||null};const {data,error}=await sb.from('van_jobs').insert(row).select().single();if(error)return toast('Could not send. You can have up to 10 open requests.');if(!jobs.some(x=>x.id===data.id))jobs.unshift(data);data.status=data.status||'requested';curJob=data;await jobSay(`Hi! Could you give me a price to move this from ${row.pickup} to ${row.dropoff}${row.when_text?', '+row.when_text:''}?`);openJob(data.id);toast('Request sent')}
