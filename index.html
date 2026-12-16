@@ -853,8 +853,8 @@ function openItem(i,buyer){
 
 // ===== Data =====
 async function loadListings(){
- const {data,error}=await sb.from('listings').select('*, seller:profiles(name,town,postcode_district,away_until)').order('created_at',{ascending:false}).limit(500);
- if(error){$('#grid').innerHTML=`<div class="empty">Couldn't load listings. Check your connection and refresh.</div>`;return}
+ const {data,error}=await sb.from('listings').select('*, seller:profiles!seller_id(name,town,postcode_district,away_until)').order('created_at',{ascending:false}).limit(500);
+ if(error){console.error(error);$('#grid').innerHTML=`<div class="empty">Couldn't load listings. Check your connection and refresh.<br><small style="opacity:.6">${esc(error.message||'')}</small></div>`;return}
  items=data.map(i=>i.postcode_district?{...i,seller:{...(i.seller||{}),postcode_district:i.postcode_district,town:i.town||i.seller?.town}}:i);render();
 }
 async function loadBlocks(){if(!me){blocked=new Set();return}const {data}=await sb.from('blocks').select('blocked_id');blocked=new Set((data||[]).map(b=>b.blocked_id));await loadNames([...blocked]);render()
