@@ -483,6 +483,17 @@ button.seller{width:100%;cursor:pointer;color:var(--ink);font:inherit}
 .scat{display:block;color:var(--mut);font-size:13px}
 .vprice.sp{font:700 15px Inter,sans-serif;max-width:40%;text-align:right}
 .sst{display:inline-block;font-size:13px;font-weight:700;border-radius:8px;padding:3px 9px;background:var(--soft);color:var(--mut)}
+.ttlw{display:flex;align-items:center;gap:14px;min-width:0}
+.ttlw .ttl{white-space:nowrap}
+.sun{flex:none;display:inline-flex;align-items:center;gap:6px;background:var(--soft);border-radius:12px;padding:5px 9px 5px 7px;white-space:nowrap}
+.sun span{display:grid;line-height:1.05}.sun small{font:600 10px/1.1 Inter,sans-serif;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}.sun b{font:700 13px/1.1 Inter,sans-serif;color:var(--ink)}
+@media (max-width:380px){.ttl{font-size:30px}}
+.ostat{margin:0;color:var(--mut);font-size:14px}
+.awaynote{margin:0;padding:10px 12px;border-radius:12px;background:#fff1e5;color:#b45200;font-size:14px;font-weight:600}
+.btn.liked{color:var(--or);border-color:var(--or)}[data-like]{white-space:nowrap}
+.svc .acts{grid-template-columns:1fr 1fr 1fr}
+.popbus{margin:8px 0 6px;display:grid;gap:4px}.popbus small{color:#667;font-size:11px;text-transform:uppercase;letter-spacing:.04em}
+.popbus div{display:flex;align-items:center;gap:6px;font-size:13px}.popbus .ln{background:#10223a;color:#fff;border-radius:6px;padding:2px 6px;font-weight:700;font-size:12px;min-width:26px;text-align:center}.popbus em{margin-left:auto;font-style:normal;color:#667}
 .sst.on{background:#e2f6ee;color:#0e6b4d}.sst.wait{background:#fff1e5;color:#b45200}
 .svc a.btn{display:flex;align-items:center;justify-content:center;text-decoration:none}
 .svc .vacts{grid-template-columns:repeat(auto-fit,minmax(90px,1fr))}
@@ -496,7 +507,7 @@ button.seller{width:100%;cursor:pointer;color:var(--ink);font:inherit}
 <header>
   <div class="wrap">
     <div class="bar">
-      <h1 class="ttl">GY Hub</h1>
+      <div class="ttlw"><h1 class="ttl">GY Hub</h1><span class="sun" id="sun" hidden></span></div>
       <div class="icons">
         <button class="ic" id="searchBtn" aria-label="Search"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M16 16l5 5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
         <button class="ic" id="bellBtn" aria-label="Search alerts"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M10 20a2 2 0 0 0 4 0" fill="none" stroke="currentColor" stroke-width="2.2"/></svg><span class="bdot" id="bellDot" hidden></span></button>
@@ -664,7 +675,21 @@ let tt;function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clea
 const pics=i=>{const a=Array.isArray(i.photos)&&i.photos.length?i.photos:(i.photo_url?[i.photo_url]:[]);return a.map(safeUrl).filter(Boolean)};
 const ph=i=>ph0(i);
 const ph0=i=>`<div class="ph" style="background:${cat(i.category).c}">${safeUrl(i.photo_url)?`<img src="${safeUrl(i.photo_url)}" alt="" loading="lazy">`:art(i.category)}<span class="cond">${esc(condLabel(i.condition))}</span>${i.sold?'<div class="sold">Sold</div>':''}</div>`;
-const badge=i=>{const hrs=(Date.now()-new Date(i.created_at))/36e5;return hrs<24?'Just listed':(profile&&i.seller?.town===profile.town?'Nearby':esc(i.seller?.town||''))};
+const ICON_EYE='<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:-3px"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/></svg>';
+const ICON_LIKE='<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:-3px"><path d="M7 10v11H3V10zM7 10l4-8c1.7 0 3 1.3 3 3v4h5.5a2 2 0 0 1 2 2.4l-1.6 8A2 2 0 0 1 17.9 21H7" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>';
+let likeCount=new Map(),myLikes=new Set(),stats=new Map();
+const likeN=id=>likeCount.get(Number(id))||0;
+const myStat=(k,id)=>stats.get(k+':'+id)||{views:0,contacts:0};
+const isAway=d=>!!d&&d>=new Date().toISOString().slice(0,10);
+const dShort=d=>new Date(d+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short'});
+const awayNote=(d,who)=>isAway(d)?`<p class="awaynote">${who} is on holiday until ${dShort(d)}. Replies may be slow.</p>`:'';
+const likeBtn=(i,mine)=>mine?'':`<button class="btn ghost${myLikes.has(i.id)?' liked':''}" data-like="${i.id}">${ICON_LIKE} ${myLikes.has(i.id)?'Liked':'Like'}${likeN(i.id)?' '+likeN(i.id):''}</button>`;
+async function loadLikes(){if(!sb)return;try{const {data}=await sb.rpc('like_counts');likeCount=new Map((data||[]).map(r=>[Number(r.listing_id),Number(r.n)]))}catch(e){}
+ if(me){const {data}=await sb.from('listing_likes').select('listing_id');myLikes=new Set((data||[]).map(r=>Number(r.listing_id)))}else myLikes=new Set()}
+async function loadStats(){stats=new Map();if(!me||!sb)return;try{const {data}=await sb.rpc('my_stats');for(const r of data||[])stats.set(r.kind+':'+r.id,{views:r.views,contacts:r.contacts})}catch(e){}}
+let gySeen;try{gySeen=new Set(JSON.parse(sessionStorage.getItem('gyseen')||'[]'))}catch(e){gySeen=new Set()}
+function bumpOnce(key,fn){if(gySeen.has(key))return;gySeen.add(key);try{sessionStorage.setItem('gyseen',JSON.stringify([...gySeen]))}catch(e){}Promise.resolve(fn()).then(()=>{},()=>{})}
+const badge=i=>{if(isAway(i.seller?.away_until))return 'Seller away';const hrs=(Date.now()-new Date(i.created_at))/36e5;return hrs<24?'Just listed':(profile&&i.seller?.town===profile.town?'Nearby':esc(i.seller?.town||''))};
 const itemUrl=i=>location.origin+location.pathname+'#item-'+i.id;
 const waLink=i=>'https://wa.me/?text='+encodeURIComponent(`${i.title} for ${i.price?'£'+i.price:'free'} on GY Hub, the local marketplace for Grimsby, Cleethorpes and Immingham: ${itemUrl(i)}`);
 const card=i=>`<article class="item"><button class="open" data-open="${i.id}"><div class="ph" style="background-color:${cat(i.category).c}">${pics(i)[0]?`<img src="${pics(i)[0]}" alt="" loading="lazy">`:art(i.category)}${i.reserved&&!i.sold?'<span class="bdg rsv">Reserved</span>':badge(i)?`<span class="bdg">${badge(i)}</span>`:''}${pics(i).length>1?`<span class="npics">${pics(i).length}</span>`:''}${i.sold?'<div class="sold">Sold</div>':''}</div><div class="cap"><b>${price(i.price)}</b> · ${esc(i.title)}</div></button></article>`;
@@ -737,6 +762,8 @@ function openProfile(){
  <p style="margin:0">Only people with a Grimsby, Cleethorpes or Immingham postcode (DN31 to DN41) can sell here. Buyers see your postcode district, never your full address.</p>
  <label><span class="lbl">First name</span><input id="pName" required maxlength="40" value="${esc(profile?.name||'')}" autocomplete="given-name"></label>
  <label><span class="lbl">Postcode</span><input id="pc" required placeholder="DN35 8AB" autocomplete="postal-code" value="${esc(profile?.postcode_district||'')}"></label>
+ <label class="chk"><input type="checkbox" id="pAway"${isAway(profile?.away_until)?' checked':''}> Holiday mode: I'm away</label>
+ <label id="pAwayRow"${isAway(profile?.away_until)?'':' hidden'}><span class="lbl">Back on</span><input type="date" id="pAwayD" value="${esc(isAway(profile?.away_until)?profile.away_until:'')}" min="${new Date().toISOString().slice(0,10)}"></label>
  <p class="vmsg" id="pcMsg"></p>
  <button class="btn">Save</button>
  ${profile&&blocked.size?`<div id="blockList"><span class="lbl">Blocked people</span><div class="alist">${[...blocked].map(u=>`<div class="arow"><span class="aopen"><b>${esc(names[u]||'Someone')}</b></span><button type="button" class="adel" data-unblock="${esc(u)}" aria-label="Unblock">Unblock</button></div>`).join('')}</div></div>`:''}
@@ -806,6 +833,7 @@ function openItem(i,buyer){
  const seat=/car seat/i.test(i.title)?`<p class="warn">Buying a second-hand car seat? Only buy one if you know its history and it has never been in an accident.</p>`:'';
  const ps=pics(i);
  const gal=ps.length>1?`<div class="gal" id="gal">${ps.map((u,k)=>`<img src="${u}" alt="Photo ${k+1} of ${ps.length}" loading="lazy">`).join('')}</div><div class="gdots" id="gdots">${ps.map((_,k)=>`<i${k?'':' class="on"'}></i>`).join('')}</div>`:ph0(i);
+ if(!mine&&sb)bumpOnce('l'+i.id,()=>sb.rpc('bump_listing_view',{p_id:i.id}));
  sheet(`<div style="position:relative">${gal}<button class="x" data-act="close" aria-label="Close">×</button>${i.reserved&&!i.sold?'<span class="rsvtag">Reserved</span>':''}</div>
  <div class="sb">
   <div><div class="pr">${price(i.price)}</div><h2>${esc(i.title)}</h2></div>
@@ -813,9 +841,9 @@ function openItem(i,buyer){
   ${i.description?`<p style="margin:0;white-space:pre-line">${esc(i.description)}</p>`:''}${seat}
   <button class="seller" data-seller="${esc(i.seller_id)}" data-name="${esc(i.seller?.name)}"><div class="av" style="background:${colOf(i.seller_id)}">${esc((i.seller?.name||'?')[0])}</div><div style="text-align:left"><b>${esc(i.seller?.name)}</b> ${starTxt(i.seller_id)}<br><span class="vb">✓ Local · ${esc(i.seller?.postcode_district)}, ${esc(i.seller?.town)}</span></div><span class="chev">›</span></button>
   ${!mine&&['fur','home','ele','kid','spt','veh'].includes(i.category)?`<button class="vanbtn" data-vanfor="${esc(i.seller?.town||'all')}" data-vanitem="${i.id}"><svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><path d="M2 9h17v13H2zM19 13h6l4 5v4H19z" fill="#ff7a1a"/><circle cx="8" cy="23" r="3" fill="#10223a"/><circle cx="24" cy="23" r="3" fill="#10223a"/></svg><span><b>Need a van?</b><small>Local drivers who can collect it from ${esc(i.seller?.town||'the seller')}</small></span><span class="chev">›</span></button>`:''}
-  <div><span class="lbl">Suggested safe meet-up spots in ${esc(i.seller?.town)}</span><ul class="spots">${(SPOTS[i.seller?.town]||[]).map(s=>`<li><a href="${mapLink(s,i.seller?.town)}" target="_blank" rel="noopener">${esc(s)}</a></li>`).join('')}</ul></div>
+  ${mine?`<p class="ostat">${ICON_EYE} ${myStat('listing',i.id).views} views · ${likeN(i.id)} likes</p>`:''}${awayNote(i.seller?.away_until,'The seller')}
   ${actions}
-  <div class="sharerow">${!mine?`<button class="btn ghost" data-save="${i.id}">${saved.has(i.id)?'Saved ♥':'Save'}</button>`:''}<a class="btn wa" href="${waLink(i)}" target="_blank" rel="noopener"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8.5 7.5c.3-.6.6-.6 1-.6h.6c.2 0 .4.1.5.4l.8 1.9c.1.3 0 .5-.1.7l-.6.7c.6 1.2 1.6 2.2 2.8 2.8l.7-.6c.2-.2.4-.2.7-.1l1.9.8c.3.1.4.3.4.5v.6c0 .4 0 .7-.6 1-1 .5-2.6.4-4.6-1.1-1.6-1.2-2.8-2.9-3.1-4-.4-1.3 0-2.4.3-3z" fill="currentColor"/></svg>WhatsApp</a><button class="btn ghost" data-share="${i.id}">Share</button></div>
+  <div class="sharerow">${!mine?`<button class="btn ghost" data-save="${i.id}">${saved.has(i.id)?'Saved ♥':'Save'}</button>`:''}${likeBtn(i,mine)}<button class="btn ghost" data-share="${i.id}">Share</button></div>
   ${me&&!mine?'<button class="report" data-act="report">Report this listing</button>':''}
  </div>`);
  wireGal();
@@ -823,7 +851,7 @@ function openItem(i,buyer){
 
 // ===== Data =====
 async function loadListings(){
- const {data,error}=await sb.from('listings').select('*, seller:profiles(name,town,postcode_district)').order('created_at',{ascending:false}).limit(500);
+ const {data,error}=await sb.from('listings').select('*, seller:profiles(name,town,postcode_district,away_until)').order('created_at',{ascending:false}).limit(500);
  if(error){$('#grid').innerHTML=`<div class="empty">Couldn't load listings. Check your connection and refresh.</div>`;return}
  items=data;render();
 }
@@ -833,15 +861,33 @@ async function loadNames(ids){ids=[...new Set(ids)].filter(x=>x&&!names[x]);if(!
 async function loadMsgs(){if(!me){msgs=[];return}const {data}=await sb.from('messages').select('*').order('created_at').limit(1000);msgs=data||[];await loadNames(msgs.map(m=>m.buyer_id));render()}
 async function loadReviews(){const {data}=await sb.from('reviews').select('*').order('created_at',{ascending:false}).limit(2000);reviews=data||[];await loadNames(reviews.map(r=>r.reviewer_id));render()}
 async function loadProfile(){if(!me){profile=null;return}const {data}=await sb.from('profiles').select('*').eq('id',me.id).maybeSingle();profile=data}
-async function onSession(s){me=s?.user||null;await loadProfile();await loadBlocks();await loadMsgs();await loadSearches();await loadVans();await loadJobs();await loadAdmin();render();if(me&&!profile)openProfile()}
+async function onSession(s){me=s?.user||null;await loadProfile();await loadBlocks();await loadMsgs();await loadSearches();await loadVans();await loadJobs();await loadAdmin();await loadStats();loadLikes().then(render);render();if(me&&!profile)openProfile()}
 
+function sunTimes(day,lat=53.565,lon=-0.075){
+ const rad=Math.PI/180,J=day/864e5+2440587.5,n=Math.round(J-2451545.0009+lon/360);
+ const Js=2451545.0009-lon/360+n,M=(357.5291+0.98560028*(Js-2451545))%360;
+ const C=1.9148*Math.sin(M*rad)+0.02*Math.sin(2*M*rad)+0.0003*Math.sin(3*M*rad),L=(M+C+180+102.9372)%360;
+ const Jt=Js+0.0053*Math.sin(M*rad)-0.0069*Math.sin(2*L*rad),d=Math.asin(Math.sin(L*rad)*Math.sin(23.44*rad));
+ const w=Math.acos((Math.sin(-0.833*rad)-Math.sin(lat*rad)*Math.sin(d))/(Math.cos(lat*rad)*Math.cos(d)))/rad;
+ const t=j=>(j-2440587.5)*864e5;return {rise:t(Jt-w/360),set:t(Jt+w/360)};
+}
+function drawSun(){
+ const el=$('#sun');if(!el)return;const now=Date.now();let next=null,kind='';
+ for(let k=0;k<3&&!next;k++){const s=sunTimes(now+k*864e5);if(s.rise>now&&(!next||s.rise<next)){next=s.rise;kind='rise'}if(s.set>now&&(!next||s.set<next)){next=s.set;kind='set'}}
+ if(!next){el.hidden=true;return}
+ const m=Math.round((next-now)/6e4),h=Math.floor(m/60),txt=h?`${h}h ${m%60}m`:`${m}m`;
+ const at=new Date(next).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+ el.innerHTML=`<svg class="sunic" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="15" r="4.5" fill="#f59e0b"/><path d="M12 4v3M4.6 8.6l2 2M19.4 8.6l-2 2M2 20h20" stroke="#f59e0b" stroke-width="2" stroke-linecap="round"/></svg><span><small>${kind==='set'?'Sunset':'Sunrise'}</small><b>${txt}</b></span>`;
+ el.title=`${kind==='set'?'Sunset':'Sunrise'} at ${at}`;el.setAttribute('aria-label',`${kind==='set'?'Sunset':'Sunrise'} in ${txt}, at ${at}`);el.hidden=false;
+}
+drawSun();setInterval(drawSun,30000);
 async function init(){
  if(!window.supabase||SUPABASE_URL.startsWith('PASTE')){$('#banner').hidden=false;$('#grid').innerHTML='<div class="empty">Not connected to the database yet.</div>';return}
  sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
  const {data:{session}}=await sb.auth.getSession();
  await onSession(session);
  sb.auth.onAuthStateChange((ev,s)=>{if(ev==='SIGNED_IN'||ev==='SIGNED_OUT')onSession(s)});
- await loadListings();bellReady=true;loadReviews();loadWanted();
+ await loadListings();bellReady=true;loadReviews();loadWanted();loadLikes().then(render);
  const mh=location.hash.match(/^#item-(\d+)$/);if(mh){const it=items.find(i=>i.id==mh[1]);if(it)openItem(it)}
  sb.channel('live').on('postgres_changes',{event:'*',schema:'public',table:'listings'},()=>loadListings())
   .on('postgres_changes',{event:'INSERT',schema:'public',table:'messages'},async p=>{if(!me)return;if(!msgs.some(m=>m.id===p.new.id))msgs.push(p.new);await loadNames([p.new.buyer_id]);render();if(chatOpen&&cur&&p.new.listing_id===cur.id&&p.new.buyer_id===curBuyer)refreshChat();else if(p.new.sender_id!==me.id)toast('New message')})
@@ -898,7 +944,10 @@ const mins=t=>{const m=Math.max(0,Math.round((Date.now()-Date.parse(t))/60000));
 let stops=null,stopLayer=null;
 const stopUrl=s=>'https://bustimes.org/stops/'+encodeURIComponent(s.id);
 const stopTag=s=>{const i=String(s.ind||'').replace(/^(stop|stand|bay)\s*/i,'');return i.length<=4&&i?esc(i):''};
-const stopPop=s=>`<b>${esc(s.name)}</b>${s.ind?' ('+esc(s.ind)+')':''}${s.street?'<br>'+esc(s.street):''}<br><a class="popbtn" href="${stopUrl(s)}" target="_blank" rel="noopener">Arrival times</a>`;
+const stopPop=s=>{
+ const near=(buses||[]).map(b=>({...b,d:km(s.lat,s.lon,b.lat,b.lon)*0.621})).filter(b=>b.d<=1.5).sort((a,b)=>a.d-b.d).slice(0,5);
+ const rows=near.length?`<div class="popbus"><small>Live buses near this stop</small>${near.map(b=>`<div><span class="ln">${esc(b.line)}</span><span>${b.to?'To '+esc(b.to):'Line '+esc(b.line)}</span><em>${b.d<0.1?'here':b.d.toFixed(1)+' mi'}</em></div>`).join('')}</div>`:'<div class="popbus"><small>No live buses within 1.5 miles right now</small></div>';
+ return `<b>${esc(s.name)}</b>${s.ind?' ('+esc(s.ind)+')':''}${s.street?'<br>'+esc(s.street):''}${rows}<a class="popbtn" href="${stopUrl(s)}" target="_blank" rel="noopener">Timetable ↗</a>`};
 async function loadStops(){
  if(stops)return stops;
  try{const r=await fetch(SUPABASE_URL+'/functions/v1/gybus?stops=1',{headers:{apikey:SUPABASE_KEY}});const j=await r.json();stops=Array.isArray(j.stops)?j.stops:[]}catch(e){stops=[]}
@@ -913,7 +962,7 @@ function drawStops(){
  stopLayer.clearLayers();
  const bd=busMap.getBounds().pad(0.2);
  for(const s of stops){if(!bd.contains([s.lat,s.lon]))continue;
-  L.circleMarker([s.lat,s.lon],{radius:5,color:'#10223a',weight:2,fillColor:'#fff',fillOpacity:1}).bindPopup(stopPop(s)).addTo(stopLayer)}
+  L.circleMarker([s.lat,s.lon],{radius:5,color:'#10223a',weight:2,fillColor:'#fff',fillOpacity:1}).bindPopup(()=>stopPop(s),{minWidth:200}).addTo(stopLayer)}
 }
 function nearStops(){
  if(!myPos||!stops||!stops.length){$('#stopsBox').hidden=true;return}
@@ -975,7 +1024,7 @@ const who=()=>esc(OWNER_NAME||'[your name]'),mail=()=>CONTACT_EMAIL?`<a href="ma
 const LEGAL={
 privacy:()=>`<p class="lmeta">Last updated ${new Date(2026,11,15).toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})}</p>
 <h3>Who we are</h3><p>GY Hub is a local marketplace for Grimsby, Cleethorpes and Immingham, run by ${who()}. We are the data controller for the information below. Contact us at ${mail()}.</p>
-<h3>What we collect</h3><ul><li><b>Account:</b> your email address, so we can send sign-in links.</li><li><b>Profile:</b> your first name and your postcode district (for example DN35). We never store your full postcode or address.</li><li><b>What you post:</b> listings, photos, prices, wanted posts and reviews.</li><li><b>Messages</b> you send to other users, including offers.</li><li><b>Settings:</b> saved search alerts and people you block.</li><li><b>Businesses that advertise:</b> the business name, phone number, areas, prices and website they choose to show publicly, and whether they have paid.</li><li><b>Van drivers:</b> the business name, mobile number, areas and prices they choose to show publicly, and van job requests and messages between drivers and customers.</li><li><b>Technical data:</b> our providers keep short logs such as IP address and browser type to keep the service secure.</li></ul>
+<h3>What we collect</h3><ul><li><b>Account:</b> your email address, so we can send sign-in links.</li><li><b>Profile:</b> your first name and your postcode district (for example DN35). We never store your full postcode or address.</li><li><b>What you post:</b> listings, photos, prices, wanted posts and reviews.</li><li><b>Messages</b> you send to other users, including offers.</li><li><b>Settings:</b> saved search alerts and people you block.</li><li><b>Businesses that advertise:</b> the business name, phone number, areas, prices and website they choose to show publicly, and whether they have paid.</li><li><b>Van drivers:</b> the business name, mobile number, areas and prices they choose to show publicly, and van job requests and messages between drivers and customers.</li><li><b>Likes and counts:</b> which listings you like, and how many times listings and service ads are viewed or contacted. Views are counted without recording who viewed. Sellers only see the totals.</li><li><b>Technical data:</b> our providers keep short logs such as IP address and browser type to keep the service secure.</li></ul>
 <p>When you use "near me" on the bus map, your location stays on your phone. We do not store it.</p>
 <h3>Why we use it</h3><ul><li>To run GY Hub for you: sign-in, showing your items, delivering messages (contract).</li><li>To keep people safe: checking you are local, handling reports, stopping scams and abuse (legitimate interests).</li></ul><p>We do not sell your data or use it for advertising.</p>
 <h3>Who can see what</h3><ul><li><b>Everyone:</b> your first name, postcode district, town, listings, photos, reviews and wanted posts.</li><li><b>Only the two people in a chat:</b> your messages and offers.</li><li><b>Only you:</b> your email, saved alerts and blocked list.</li></ul>
@@ -1020,7 +1069,7 @@ async function openSeller(uid){
 }
 
 // ===== Services =====
-const SCATS=['Plumbing','Electrical','Cleaning','Hair & beauty','Gardening','Handyman','Car repair','Phone & computer repair','Tutoring','Personal trainer','Food & catering','Removals & storage','Other'];
+const SCATS=['Plumbing','Electrical','Cleaning','Hair & beauty','Gardening','Handyman','Car repair','Phone & computer repair','Tutoring','Personal trainer','Horse transport','Food & catering','Removals & storage','Other'];
 async function loadServices(){if(!sb)return;const {data}=await sb.from('services').select('*').order('created_at',{ascending:false}).limit(300);services=data||[];renderServices()}
 async function loadAdmin(){isAdmin=false;if(!me)return;const {data}=await sb.from('admins').select('user_id').eq('user_id',me.id).maybeSingle();isAdmin=!!data}
 const live=s=>s.paid_until&&new Date(s.paid_until)>new Date()&&!s.paused;
@@ -1029,12 +1078,13 @@ function svcCard(s){
  const mine=me&&s.user_id===me.id,mob=/^07/.test(s.phone);
  const st=mine?(live(s)?`<span class="sst on">Live until ${new Date(s.paid_until).toLocaleDateString('en-GB',{day:'numeric',month:'short'})}</span>`:s.paused?'<span class="sst">Paused</span>':'<span class="sst wait">Not live yet: waiting for payment</span>'):'';
  const wa=mob?'https://wa.me/44'+s.phone.slice(1)+'?text='+encodeURIComponent(`Hi ${s.business_name}, I found you on GY Hub. `):'';
+ const away=isAway(s.away_until);if(!mine&&live(s)&&sb)bumpOnce('s'+s.id,()=>sb.rpc('bump_service',{p_id:s.id,p_kind:'view'}));const ms=myStat('service',s.id);
  return `<div class="van svc"><div class="vtop"><span class="vic sic">${esc(s.category[0])}</span><span style="flex:1;min-width:0"><b>${esc(s.business_name)}</b><small class="scat">${esc(s.category)}</small></span>${s.price_note?`<span class="vprice sp">${esc(s.price_note)}</span>`:''}</div>
- ${st}<p>${esc(s.description)}</p>
+ ${st}${away?`<span class="sst wait">On holiday until ${dShort(s.away_until)}</span>`:''}<p>${esc(s.description)}</p>${mine?`<small class="ostat">${ICON_EYE} ${ms.views} views · ${ms.contacts} calls and messages</small>`:''}
  <div class="wmeta">${(s.areas||[]).map(a=>`<span>${esc(a)}</span>`).join('')}</div>
  ${mine?`${live(s)?'':(payLink(s)?`<a class="btn" href="${esc(payLink(s))}" target="_blank" rel="noopener">Pay £${SERVICE_PRICE}/month to go live</a>`:'<p class="sst wait" style="margin:0">Payments open soon. We\'ll get in touch to switch your ad on.</p>')}
-  <div class="acts"><button class="btn ghost" data-svcedit="${s.id}">Edit</button><button class="btn ghost" data-svcpause="${s.id}">${s.paused?'Show again':'Pause'}</button></div>`
- :`<div class="vacts">${mob?`<a class="btn wa" href="${wa}" target="_blank" rel="noopener">WhatsApp</a>`:''}<a class="btn ghost" href="tel:${esc(s.phone)}" aria-label="Call ${esc(s.phone)}">Call</a>${s.website?`<a class="btn ghost" href="${esc(s.website)}" target="_blank" rel="noopener">Website</a>`:''}</div>`}
+  <div class="acts"><button class="btn ghost" data-svcedit="${s.id}">Edit</button><button class="btn ghost" data-svcaway="${s.id}">${away?'Holiday ✓':'Holiday'}</button><button class="btn ghost" data-svcpause="${s.id}">${s.paused?'Show again':'Pause'}</button></div>`
+ :`<div class="vacts">${mob?`<a class="btn wa" data-svcc="${s.id}" href="${wa}" target="_blank" rel="noopener">WhatsApp</a>`:''}<a class="btn ghost" data-svcc="${s.id}" href="tel:${esc(s.phone)}" aria-label="Call ${esc(s.phone)}">Call</a>${s.website?`<a class="btn ghost" data-svcc="${s.id}" href="${esc(s.website)}" target="_blank" rel="noopener">Website</a>`:''}</div>`}
  </div>`;
 }
 function renderServices(){
@@ -1043,8 +1093,15 @@ function renderServices(){
  $('#svcTowns').innerHTML=[['all','All areas'],...TOWNS.map(t=>[t,t])].map(([v,n])=>`<button data-stown="${v}" class="${svcTown===v?'on':''}">${n}</button>`).join('');
  const mineS=services.filter(s=>me&&s.user_id===me.id);
  const list=services.filter(s=>live(s)&&!(me&&s.user_id===me.id)&&!blocked.has(s.user_id)&&(svcCat==='all'||s.category===svcCat)&&(svcTown==='all'||(s.areas||[]).includes(svcTown)));
- el.innerHTML=(mineS.length?`<span class="lbl">Your ads</span>${mineS.map(svcCard).join('')}<span class="lbl" style="margin-top:8px">All services</span>`:'')+(list.length?list.map(svcCard).join(''):`<div class="empty">No services here yet. Be the first to advertise.</div>`);
+ el.innerHTML=(mineS.length?`<span class="lbl">Your ads</span>${mineS.map(svcCard).join('')}<span class="lbl" style="margin-top:8px">All services</span>`:'')+(list.length?list.map(svcCard).join(''):`<div class="empty">${mineS.some(live)?'No other services here yet.':'No services here yet. Be the first to advertise.'}</div>`);
 }
+function openSvcAway(s){
+ const on=isAway(s.away_until),t=new Date().toISOString().slice(0,10);
+ pickSheet('Holiday mode',`<form class="form" id="svcAwayForm" data-id="${s.id}" style="margin:0;border:0;padding:0"><p style="margin:0;color:var(--mut)">Your ad stays up, with a note that you're away until the date you choose. Customers can still see your details.</p>
+ <label><span class="lbl">Back on</span><input type="date" id="saD" required min="${t}" value="${on?esc(s.away_until):''}"></label>
+ <button class="btn">Turn on holiday mode</button>${on?'<button type="button" class="btn ghost" data-svcback="'+s.id+'">I\'m back, turn it off</button>':''}</form>`);
+}
+async function setSvcAway(id,d){const {error}=await sb.rpc('set_service_away',{p_id:+id,p_until:d});if(error)return toast(error.message||'Could not save');const s=services.find(x=>x.id==id);if(s)s.away_until=d;$('#dlg').hidden=true;renderServices();toast(d?'Holiday mode is on until '+dShort(d):'Welcome back. Holiday mode is off')}
 function openSvcForm(id){
  if(!needAccount())return;
  const s=services.find(x=>x.id==id)||{};
@@ -1240,6 +1297,7 @@ document.addEventListener('click',async e=>{
  if(b.dataset.town){F.town=b.dataset.town;render()}
  if(b.dataset.sort){sort=b.dataset.sort;render()}
  if(b.dataset.cond){cond=b.dataset.cond;render()}
+ if(b.dataset.like){if(!needAccount())return;const n=+b.dataset.like;const on=myLikes.has(n);const {error}=on?await sb.from('listing_likes').delete().eq('listing_id',n).eq('user_id',me.id):await sb.from('listing_likes').insert({listing_id:n,user_id:me.id});if(error)return toast('Could not save your like');if(on){myLikes.delete(n);likeCount.set(n,Math.max(0,likeN(n)-1))}else{myLikes.add(n);likeCount.set(n,likeN(n)+1)}const it=items.find(x=>x.id===n);if(it)b.outerHTML=likeBtn(it,false);return}
  if(b.dataset.save){const n=+b.dataset.save;saved.has(n)?saved.delete(n):saved.add(n);keepSaved();render();if(b.closest('.sheet'))b.textContent=saved.has(n)?'Saved ♥':'Save';toast(saved.has(n)?'Saved to My items':'Removed from saved')}
  if(b.dataset.open)openItem(items.find(i=>i.id==b.dataset.open));
  if(b.dataset.thread){const [l,u]=b.dataset.thread.split(':');const it=items.find(i=>i.id==l);if(it)openChat(it,u)}
@@ -1256,6 +1314,8 @@ document.addEventListener('click',async e=>{
  if(b.dataset.act==='svcform')openSvcForm();
  if(b.dataset.svcedit)openSvcForm(b.dataset.svcedit);
  if(b.dataset.act==='svcdel'){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Tap again to delete. Cancel your Stripe payment too.';return}await sb.from('services').delete().eq('id',b.dataset.id);$('#dlg').hidden=true;await loadServices();toast('Ad deleted')}
+ if(b.dataset.svcback){return setSvcAway(b.dataset.svcback,null)}
+ if(b.dataset.svcaway){const s=services.find(x=>x.id==b.dataset.svcaway);if(s)openSvcAway(s)}
  if(b.dataset.svcpause){const s=services.find(x=>x.id==b.dataset.svcpause);if(s){const {error}=await sb.from('services').update({paused:!s.paused}).eq('id',s.id);if(!error){s.paused=!s.paused;renderServices()}}}
  if(b.dataset.act==='admin'){await loadServices();openAdmin()}
  if(b.dataset.adm1){const s=services.find(x=>x.id==b.dataset.adm1);const base=s&&live(s)?new Date(s.paid_until).getTime():Date.now();const {error}=await sb.from('services').update({paid_until:new Date(base+31*864e5).toISOString()}).eq('id',b.dataset.adm1);if(error)return toast('Could not update');await loadServices();openAdmin();toast('Ad is live for another month')}
@@ -1294,6 +1354,8 @@ document.addEventListener('click',async e=>{
  if(a==='del'){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Tap again to delete';return}const {error}=await sb.from('listings').delete().eq('id',cur.id);if(error)return toast('Could not delete');items=items.filter(i=>i!==cur);$('#dlg').hidden=true;render();toast('Listing deleted')}
  if(a==='report'){sheet(`<form class="sb" id="repForm" style="padding-top:22px"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h2>Report listing</h2>${closeBtn}</div><label><span class="lbl">What's wrong?</span><textarea id="repWhy" required maxlength="300" placeholder="e.g. Looks like a scam, asked me to pay by bank transfer first"></textarea></label><button class="btn">Send report</button></form>`)}
 });
+document.addEventListener('click',e=>{const a=e.target.closest('[data-svcc]');if(a&&sb)sb.rpc('bump_service',{p_id:+a.dataset.svcc,p_kind:'contact'}).then(()=>{},()=>{})});
+document.addEventListener('change',e=>{if(e.target.id==='pAway'){$('#pAwayRow').hidden=!e.target.checked;if(e.target.checked&&!$('#pAwayD').value){const d=new Date(Date.now()+7*864e5);$('#pAwayD').value=d.toISOString().slice(0,10)}}});
 document.addEventListener('submit',async e=>{
  const f=e.target;e.preventDefault();
  if(f.id==='vanForm'){
@@ -1315,6 +1377,7 @@ document.addEventListener('submit',async e=>{
   else{const {data,error}=await sb.rpc('create_service',{p_business_name:row.business_name,p_category:row.category,p_description:row.description,p_phone:row.phone,p_areas:row.areas,p_price_note:row.price_note,p_website:row.website});if(error){console.error(error);return toast('Could not save: '+(error.message||'check your details'))}saved={...row,id:data,user_id:me.id}}
   $('#dlg').hidden=true;await loadServices();go('services');
   if(!id&&saved){const l=payLink(saved);if(l){toast('Opening secure payment…');setTimeout(()=>{location.href=l},600)}else toast('Saved. Payments open soon.')}else toast('Saved')}
+ if(f.id==='svcAwayForm'){return setSvcAway(f.dataset.id,$('#saD').value)}
  if(f.id==='quoteForm'){const row={van_id:+f.dataset.van,customer_id:me.id,listing_id:vanItem||null,pickup:$('#qFrom').value.trim(),dropoff:$('#qTo').value.trim(),when_text:$('#qWhen').value.trim()||null,details:$('#qDet').value.trim()||null};const {data,error}=await sb.from('van_jobs').insert(row).select().single();if(error)return toast('Could not send. You can have up to 10 open requests.');if(!jobs.some(x=>x.id===data.id))jobs.unshift(data);data.status=data.status||'requested';curJob=data;await jobSay(`Hi! Could you give me a price to move this from ${row.pickup} to ${row.dropoff}${row.when_text?', '+row.when_text:''}?`);openJob(data.id);toast('Request sent')}
  if(f.id==='jobMsgForm'){const v=$('#jobIn').value.trim();if(!v)return;$('#jobIn').value='';jobSay(v)}
  if(f.id==='jobQuoteForm'){const q=Math.round(+$('#jqIn').value);if(!($('#jqIn').value!==''&&q>=0&&q<=5000))return toast('Enter your price in pounds');jobSet({status:'quoted',quote:q},`My price for this job is £${q}.`)}
@@ -1329,9 +1392,10 @@ document.addEventListener('submit',async e=>{
  if(f.id==='profForm'){
   const m=$('#pc').value.toUpperCase().trim().match(/^DN\s?(\d{2})(\s|$|\d)/);const d=m?+m[1]:0;
   if(!(d>=31&&d<=41)){$('#pcMsg').textContent="That postcode isn't in Grimsby, Cleethorpes or Immingham.";$('#pcMsg').style.color='var(--or)';return}
-  const row={id:me.id,name:$('#pName').value.trim(),postcode_district:'DN'+d,town:d===35||d===36?'Cleethorpes':d===40||d===41?'Immingham':'Grimsby'};
+  const aw=$('#pAway').checked?$('#pAwayD').value:'';if($('#pAway').checked&&!aw){$('#pcMsg').textContent='Choose the date you are back.';return}
+  const row={id:me.id,name:$('#pName').value.trim(),postcode_district:'DN'+d,town:d===35||d===36?'Cleethorpes':d===40||d===41?'Immingham':'Grimsby',away_until:aw||null};
   const {error}=await sb.from('profiles').upsert(row);if(error){$('#pcMsg').textContent='Could not save. Try again.';return}
-  profile=row;$('#dlg').hidden=true;render();toast('Welcome, '+row.name);loadListings();
+  profile=row;$('#dlg').hidden=true;render();toast(aw?'Holiday mode is on until '+dShort(aw):'Saved');loadListings();
  }
  if(f.id==='repForm'){const {error}=await sb.from('reports').insert({listing_id:cur.id,reporter_id:me.id,reason:$('#repWhy').value.trim()});$('#dlg').hidden=true;toast(error?'Could not send report':'Thanks. We will check it.')}
  if(f.id==='sellForm'){
