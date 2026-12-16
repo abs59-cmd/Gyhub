@@ -513,6 +513,7 @@ button.seller{width:100%;cursor:pointer;color:var(--ink);font:inherit}
 .chk.sw input::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .2s}
 .chk.sw input:checked{background:#22c55e}.chk.sw input:checked::after{transform:translateX(20px)}
 .ic.av{overflow:hidden}.acimg{width:100%;height:100%;object-fit:cover;border-radius:50%}
+.psub{display:grid;gap:10px;border:1px solid var(--line);border-radius:16px;padding:14px}.psub small{display:block;color:var(--mut);font-size:13px;margin-top:2px}.psub a.btn{display:flex;justify-content:center;text-decoration:none}
 .smedia{display:grid;gap:6px}.smedia video{width:100%;max-height:360px;border-radius:12px;background:#000}
 .vidprev{display:grid;gap:6px}.vidprev video{width:100%;max-height:240px;border-radius:12px;background:#000}
 .sst.on{background:#e2f6ee;color:#0e6b4d}.sst.wait{background:#fff1e5;color:#b45200}
@@ -643,7 +644,8 @@ const SUPABASE_URL = 'https://qryyyjagzgkhahblhflz.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_-OFBIDfl-d8VFgduJjFXpA_GO5UJuhD';
 const OWNER_NAME = 'Abdul Mounam Abu-Bakr'; // your full name, shown in the Privacy Policy
 const CONTACT_EMAIL = 'hello@gyhub.uk';
-const STRIPE_SERVICE_LINK = 'https://buy.stripe.com/test_bJebIU0bo1JP7S67FA5AQ00'; // your Stripe Payment Link for the £10/month service ad, e.g. https://buy.stripe.com/...
+const STRIPE_SERVICE_LINK = 'https://buy.stripe.com/dRm14peBq5qkeg90aOd7q01'; // your Stripe Payment Link for the £10/month service ad, e.g. https://buy.stripe.com/...
+const STRIPE_PORTAL_LINK = 'https://billing.stripe.com/p/login/eVq9AV2SI060c816zcd7q00'; // Stripe customer portal login link, so advertisers can cancel or change their card
 const SERVICE_PRICE = 10; // an email you check, shown in the Privacy Policy and Terms
 const CARTO_KEY = 'cb1_5qso_1_501eb427001b3ddba9185030'; // free key from carto.com/basemaps/apikey for the modern map style
 // =============================================
@@ -813,6 +815,7 @@ function openProfile(){
   ${tile('ads',I('<path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M16 8a5 5 0 0 1 0 8"/>'),'My ads',services.filter(x=>x.user_id===me.id).length)}
   ${tile('msgs',I('<path d="M4 5h16v11H9l-5 4z"/>'),'Messages',null)}
  </div>
+ ${services.some(x=>x.user_id===me.id)?`<div class="psub"><div><b>Your £${SERVICE_PRICE}/month ad subscription</b><small>Cancel, or change your card. Deleting an ad does not cancel the payment.</small></div>${STRIPE_PORTAL_LINK?`<a class="btn ghost" href="${esc(STRIPE_PORTAL_LINK)}${me.email?'?prefilled_email='+encodeURIComponent(me.email):''}" target="_blank" rel="noopener">Manage subscription</a>`:`<p class="vmsg" style="margin:0">To cancel, email <a href="mailto:${esc(CONTACT_EMAIL)}">${esc(CONTACT_EMAIL)}</a>.</p>`}</div>`:''}
  <h3 class="psec">Settings</h3>
  ${settings}
  ${blocked.size?`<div id="blockList"><span class="lbl">Blocked people</span><div class="alist">${[...blocked].map(u=>`<div class="arow"><span class="aopen"><b>${esc(names[u]||'Someone')}</b></span><button type="button" class="adel" data-unblock="${esc(u)}" aria-label="Unblock">Unblock</button></div>`).join('')}</div></div>`:''}
@@ -1095,7 +1098,7 @@ terms:()=>`<p class="lmeta">Last updated ${new Date(2026,11,15).toLocaleDateStri
 <h3>Behaviour</h3><p>Be respectful. No harassment, spam, scams or fake reviews. Reviews must be about a real sale. You can block anyone and report any listing.</p>
 <h3>Our rights</h3><p>We can remove listings, reviews or wanted posts, and suspend accounts, that break these rules or the law.</p>
 <h3>Man &amp; van</h3><p>Van drivers listed on GY Hub are independent. We don't check them, and any job is agreed directly between you and the driver. Drivers must have the right licence and insurance for the work they do. Only customers who book a driver through GY Hub, and whose job the driver marks as done, can review them.</p>
-<h3>Service ads</h3><p>Businesses can advertise a service for £10 a month, paid by card through Stripe. The ad goes live when payment is confirmed and renews each month until you cancel. If you cancel, your ad stays up until the end of the month you paid for. Ads must be honest, legal and for services you are qualified and insured to provide. We can remove an ad that breaks these rules. You can ask for help with a payment at any time using the contact details above.</p>
+<h3>Service ads</h3><p>Businesses can advertise a service for £10 a month, paid by card through Stripe. The ad goes live when payment is confirmed and renews each month until you cancel. You can cancel any time from Manage subscription in your profile. Deleting an ad does not cancel the payment. If you cancel, your ad stays up until the end of the month you paid for. Ads must be honest, legal and for services you are qualified and insured to provide. We can remove an ad that breaks these rules. You can ask for help with a payment at any time using the contact details above.</p>
 <h3>Other paid features</h3><p>If we add other paid features, we will show the price and terms before you pay.</p>
 <h3>Liability</h3><p>GY Hub is provided as it is. We do not check every item or user, and we are not responsible for items, payments or meetings between users, as far as the law allows. Nothing here limits your legal rights as a consumer.</p>
 <h3>Changes and law</h3><p>We may update these terms and will show the date above. These terms are governed by the law of England and Wales. Questions: ${mail()}.</p>`};
@@ -1399,7 +1402,7 @@ document.addEventListener('click',async e=>{
  if(b.dataset.stown){svcTown=b.dataset.stown;renderServices()}
  if(b.dataset.act==='svcform')openSvcForm();
  if(b.dataset.svcedit)openSvcForm(b.dataset.svcedit);
- if(b.dataset.act==='svcdel'){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Tap again to delete. Cancel your Stripe payment too.';return}await sb.from('services').delete().eq('id',b.dataset.id);$('#dlg').hidden=true;await loadServices();toast('Ad deleted')}
+ if(b.dataset.act==='svcdel'){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Tap again to delete this ad';return}await sb.from('services').delete().eq('id',b.dataset.id);$('#dlg').hidden=true;await loadServices();toast('Ad deleted')}
  if(b.dataset.svcback){return setSvcAway(b.dataset.svcback,null)}
  if(b.dataset.svcaway){const s=services.find(x=>x.id==b.dataset.svcaway);if(s)openSvcAway(s)}
  if(b.dataset.svcpause){const s=services.find(x=>x.id==b.dataset.svcpause);if(s){const {error}=await sb.from('services').update({paused:!s.paused}).eq('id',s.id);if(!error){s.paused=!s.paused;renderServices()}}}
@@ -1430,7 +1433,7 @@ document.addEventListener('click',async e=>{
  if(b.dataset.act==='offer'){const f=$('#offerForm');f.hidden=!f.hidden;if(!f.hidden)$('#offerIn').focus()}
  if(b.dataset.q)sendMsg(b.dataset.q);
  if(b.dataset.ptile){const t=b.dataset.ptile;$('#dlg').hidden=true;if(t==='mine')go('mine');else if(t==='liked')openLiked();else if(t==='ads')go('services');else if(t==='msgs')go('msgs');return}
- if(b.id==='acct'){if(!sb)toast('Not connected to the database yet');else if(!me)openSignIn();else openProfile()}
+ if(b.id==='acct'){if(!sb)toast('Not connected to the database yet');else if(!me)openSignIn();else{openProfile();if(profile)loadServices().then(()=>{if(!$('#dlg').hidden&&$('#profForm')&&!document.activeElement?.closest?.('#profForm'))openProfile()})}}
  const a=b.dataset.act;
  if(a==='close'){$('#dlg').hidden=true;chatOpen=false}
  if(a==='signin')openSignIn();
