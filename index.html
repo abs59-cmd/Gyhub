@@ -543,6 +543,8 @@ button.seller{width:100%;cursor:pointer;color:var(--ink);font:inherit}
       <div><span class="lbl">Condition</span><div class="seg" id="sCond"></div></div>
       <label><span class="lbl">Price (£), 0 for free</span><input id="sPrice" type="number" min="0" max="100000" step="1" value="20" required inputmode="numeric"></label>
       <label><span class="lbl">Description</span><textarea id="sDesc" maxlength="400" placeholder="Brand, size, what's included, any marks…"></textarea></label>
+      <label><span class="lbl">Item postcode (optional)</span><input id="sPc" maxlength="8" autocomplete="off" placeholder="Leave empty to use your profile postcode"></label>
+      <p class="vmsg" id="sPcMsg" style="margin:-4px 0 0">Only if the item is somewhere else. Buyers see the area, like DN36, never the full postcode.</p>
       <button class="btn" type="submit" id="sBtn">Post listing</button>
     </form>
   </section>
@@ -853,7 +855,7 @@ function openItem(i,buyer){
 async function loadListings(){
  const {data,error}=await sb.from('listings').select('*, seller:profiles(name,town,postcode_district,away_until)').order('created_at',{ascending:false}).limit(500);
  if(error){$('#grid').innerHTML=`<div class="empty">Couldn't load listings. Check your connection and refresh.</div>`;return}
- items=data;render();
+ items=data.map(i=>i.postcode_district?{...i,seller:{...(i.seller||{}),postcode_district:i.postcode_district,town:i.town||i.seller?.town}}:i);render();
 }
 async function loadBlocks(){if(!me){blocked=new Set();return}const {data}=await sb.from('blocks').select('blocked_id');blocked=new Set((data||[]).map(b=>b.blocked_id));await loadNames([...blocked]);render()
 }
@@ -1400,13 +1402,17 @@ document.addEventListener('submit',async e=>{
  if(f.id==='repForm'){const {error}=await sb.from('reports').insert({listing_id:cur.id,reporter_id:me.id,reason:$('#repWhy').value.trim()});$('#dlg').hidden=true;toast(error?'Could not send report':'Thanks. We will check it.')}
  if(f.id==='sellForm'){
   if(!needAccount())return;
+  let itemPc={};const pcv=$('#sPc').value.trim();
+  if(pcv){const m=pcv.toUpperCase().match(/^DN\s?(\d{2})(\s|$|\d)/);const d=m?+m[1]:0;
+   if(!(d>=31&&d<=41)){$('#sPcMsg').textContent="That postcode isn't in our area (DN31 to DN41).";$('#sPcMsg').style.color='var(--or)';$('#sPc').focus();return}
+   const dist='DN'+d;if(dist!==profile?.postcode_district)itemPc={postcode_district:dist,town:d===35||d===36?'Cleethorpes':d===40||d===41?'Immingham':'Grimsby'}}
   const btn=$('#sBtn');btn.disabled=true;btn.textContent='Posting…';
   try{
    const photos=[];
    for(let k=0;k<drafts.length;k++){btn.textContent=`Uploading photo ${k+1} of ${drafts.length}…`;const blob=await shrink(drafts[k].f);const path=`${me.id}/${Date.now()}-${k}.jpg`;const up=await sb.storage.from('photos').upload(path,blob,{contentType:'image/jpeg'});if(up.error)throw up.error;photos.push(sb.storage.from('photos').getPublicUrl(path).data.publicUrl)}
    const photo_url=photos[0]||null;
    const p=Math.max(0,Math.round(+$('#sPrice').value||0));
-   const {data:made,error}=await sb.from('listings').insert({seller_id:me.id,title:$('#sTitle').value.trim(),price:p,category:p?$('#sCat').value:'free',condition:cond,description:$('#sDesc').value.trim()||null,photo_url,photos:photos.length?photos:null}).select().single();
+   const {data:made,error}=await sb.from('listings').insert({...itemPc,seller_id:me.id,title:$('#sTitle').value.trim(),price:p,category:p?$('#sCat').value:'free',condition:cond,description:$('#sDesc').value.trim()||null,photo_url,photos:photos.length?photos:null}).select().single();
    if(error)throw error;
    if(fromWanted&&made&&fromWanted.user_id!==me.id){await sb.from('messages').insert({listing_id:made.id,buyer_id:fromWanted.user_id,sender_id:me.id,body:`Hi! I saw your wanted post for "${fromWanted.title}". I've just listed one: ${made.title} for ${made.price?'£'+made.price:'free'}.`,kind:'text'});loadMsgs()}
    fromWanted=null;$('#wantNote').hidden=true;
