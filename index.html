@@ -627,7 +627,7 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
     <div class="activef" id="svcCats"></div>
     <div class="activef" id="svcTowns"></div>
     <div class="list" id="svcList"><div class="loading">Loading…</div></div>
-    <div class="adbox"><b>Run a local business?</b><p>Advertise your service here for £10 a month. Cancel any time.</p><button class="btn" data-act="svcform">Advertise your service</button></div>
+    <div class="adbox" id="svcAdBox"><b>Run a local business?</b><p>Advertise your service here for £10 a month. Cancel any time. One ad per business.</p><button class="btn" data-act="svcform">Advertise your service</button></div>
     <p style="font-size:13px;color:var(--mut);margin-top:12px">Ads are paid for by the business. GY Hub doesn't check qualifications or insurance, so ask before you book.</p>
   </section>
 
@@ -1212,6 +1212,7 @@ function renderServices(){
  $('#svcCats').innerHTML=[['all','All'],...SCATS.map(c=>[c,c])].map(([v,n])=>`<button data-scat="${esc(v)}" class="${svcCat===v?'on':''}">${esc(n)}</button>`).join('');
  $('#svcTowns').innerHTML=[['all','All areas'],...TOWNS.map(t=>[t,t])].map(([v,n])=>`<button data-stown="${v}" class="${svcTown===v?'on':''}">${n}</button>`).join('');
  const mineS=services.filter(s=>me&&s.user_id===me.id);
+ const adBox=$('#svcAdBox');if(adBox)adBox.hidden=mineS.length>0;const sfb=$('#svcFormBtn');if(sfb)sfb.textContent=mineS.length?'Your ad':'Advertise';
  const list=services.filter(s=>live(s)&&!(me&&s.user_id===me.id)&&!blocked.has(s.user_id)&&(svcCat==='all'||s.category===svcCat)&&(svcTown==='all'||(s.areas||[]).includes(svcTown)));
  el.innerHTML=(mineS.length?`<span class="lbl">Your ads</span>${mineS.map(svcCard).join('')}<span class="lbl" style="margin-top:8px">All services</span>`:'')+(list.length?list.map(svcCard).join(''):`<div class="empty">${mineS.some(live)?'No other services here yet.':'No services here yet. Be the first to advertise.'}</div>`);
 }
@@ -1224,6 +1225,7 @@ function openSvcAway(s){
 async function setSvcAway(id,d){const {error}=await sb.rpc('set_service_away',{p_id:+id,p_until:d});if(error)return toast(error.message||'Could not save');const s=services.find(x=>x.id==id);if(s)s.away_until=d;$('#dlg').hidden=true;renderServices();toast(d?'Holiday mode is on until '+dShort(d):'Welcome back. Holiday mode is off')}
 function openSvcForm(id){
  if(!needAccount())return;
+ if(!id){const mineOne=services.find(x=>x.user_id===me.id);if(mineOne){toast('You can have one service ad — opening yours to edit.');id=mineOne.id}}
  const s=services.find(x=>x.id==id)||{};
  pickSheet(s.id?'Edit your ad':'Advertise your service',`<form class="form" id="svcForm" data-id="${s.id||''}" style="margin:0;border:0;padding:0">
   ${s.id?'':`<div class="adprice"><b>£${SERVICE_PRICE}</b><span>a month · cancel any time</span></div>`}
