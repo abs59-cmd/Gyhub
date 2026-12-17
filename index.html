@@ -1572,7 +1572,8 @@ document.addEventListener('submit',async e=>{
  if(f.id==='offerForm'){const amt=Math.round(+$('#offerIn').value);if(!(amt>0&&amt<=100000))return toast('Enter an amount in pounds');$('#offerForm').hidden=true;$('#offerIn').value='';sendMsg(`Offered £${amt}`,'offer',amt)}
  if(f.id==='rateForm'){if(!stars)return;const uid=f.dataset.uid;const {error}=await sb.from('reviews').insert({listing_id:cur.id,reviewer_id:me.id,reviewee_id:uid,stars,comment:$('#rateTxt').value.trim()||null});if(error)return toast('Could not post the review');await loadReviews();openChat(cur,cur.seller_id===me.id?curBuyer:null);toast('Thanks for your review')}
  if(f.id==='signForm'){const em=$('#email').value.trim(),pw=$('#pw').value;const msg=$('#signMsg');
-  if(!pw){const {error}=await sb.auth.signInWithOtp({email:em,options:{emailRedirectTo:location.origin+location.pathname}});msg.textContent=error?'Something went wrong. Check the email and try again.':'Check your email and tap the link to sign in.';return}
+  if(!em){msg.textContent='Enter your email first.';return}
+  if(!pw){msg.textContent='Enter your password, or tap “Email me a sign-in link instead” below.';return}
   if(pw.length<6){msg.textContent='Your password needs at least 6 letters.';return}
   msg.textContent='One moment…';
   const {error}=await sb.auth.signInWithPassword({email:em,password:pw});
@@ -1584,9 +1585,10 @@ document.addEventListener('submit',async e=>{
  if(f.id==='profForm'){
   const m=$('#pc').value.toUpperCase().trim().match(/^DN\s?(\d{2})(\s|$|\d)/);const d=m?+m[1]:0;
   if(!(d>=31&&d<=41)){$('#pcMsg').textContent="That postcode isn't in Grimsby, Cleethorpes or Immingham.";$('#pcMsg').style.color='var(--or)';return}
+  const nm=$('#pName').value.trim();if(!nm){$('#pcMsg').textContent='Please enter your first name.';$('#pcMsg').style.color='var(--or)';return}
   const aw=$('#pAway').checked?$('#pAwayD').value:'';if($('#pAway').checked&&!aw){$('#pcMsg').textContent='Choose the date you are back.';return}
   const mailEl=$('#pMail'),mailOn=mailEl?mailEl.checked:true;
-  const row={...((mailEl&&(!mailOn||'email_notify' in (profile||{})))?{email_notify:mailOn}:{}),id:me.id,name:$('#pName').value.trim(),postcode_district:'DN'+d,town:d===35||d===36?'Cleethorpes':d===40||d===41?'Immingham':'Grimsby',away_until:aw||null};
+  const row={...((mailEl&&(!mailOn||'email_notify' in (profile||{})))?{email_notify:mailOn}:{}),id:me.id,name:nm,postcode_district:'DN'+d,town:d===35||d===36?'Cleethorpes':d===40||d===41?'Immingham':'Grimsby',away_until:aw||null};
   const {error}=await sb.from('profiles').upsert(row);if(error){$('#pcMsg').textContent='Could not save. Try again.';return}
   profile={...(profile||{}),...row};$('#dlg').hidden=true;render();toast(aw?'Holiday mode is on until '+dShort(aw):'Saved');loadListings();
  }
