@@ -713,8 +713,8 @@ try{seenW=JSON.parse(localStorage.getItem('seenW')||'{}')}catch(e){}
 const keepSeenW=()=>{try{localStorage.setItem('seenW',JSON.stringify(seenW))}catch(e){}};
 const keepSeen=()=>{try{localStorage.setItem('seen',JSON.stringify(seen))}catch(e){}};
 let sb=null,me=null,profile=null,items=[],msgs=[],F={cat:'all',town:'all',q:''},sort='new',cond='Like new',view='home',cur=null,curBuyer=null,draftFile=null;
-let saved=new Set();try{saved=new Set(JSON.parse(localStorage.getItem('saved')||'[]'))}catch(e){}
-const keepSaved=()=>{try{localStorage.setItem('saved',JSON.stringify([...saved]))}catch(e){}};
+let saved=new Set();
+async function loadSaved(){if(!me){saved=new Set();return}const {data}=await sb.from('saved_items').select('listing_id');saved=new Set((data||[]).map(r=>Number(r.listing_id)))}
 let tt;function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,3000)}
 
 const pics=i=>{const a=Array.isArray(i.photos)&&i.photos.length?i.photos:(i.photo_url?[i.photo_url]:[]);return a.map(safeUrl).filter(Boolean)};
@@ -957,7 +957,7 @@ async function loadNames(ids){ids=[...new Set(ids)].filter(x=>x&&!names[x]);if(!
 async function loadMsgs(){if(!me){msgs=[];return}const {data}=await sb.from('messages').select('*').order('created_at').limit(1000);msgs=data||[];await loadNames(msgs.map(m=>m.buyer_id));render()}
 async function loadReviews(){const {data}=await sb.from('reviews').select('*').order('created_at',{ascending:false}).limit(2000);reviews=data||[];await loadNames(reviews.map(r=>r.reviewer_id));render()}
 async function loadProfile(){if(!me){profile=null;return}const {data}=await sb.from('profiles').select('*').eq('id',me.id).maybeSingle();profile=data}
-async function onSession(s){me=s?.user||null;await loadProfile();await loadBlocks();await loadMsgs();await loadSearches();await loadVans();await loadJobs();await loadAdmin();await loadStats();loadLikes().then(render);render();if(me&&!profile)openProfile()}
+async function onSession(s){me=s?.user||null;await loadProfile();await loadBlocks();await loadMsgs();await loadSearches();await loadVans();await loadJobs();await loadAdmin();await loadStats();await loadSaved();loadLikes().then(render);render();if(me&&!profile)openProfile()}
 
 function sunTimes(day,lat=53.565,lon=-0.075){
  const rad=Math.PI/180,J=day/864e5+2440587.5,n=Math.round(J-2451545.0009+lon/360);
@@ -1458,7 +1458,7 @@ document.addEventListener('click',async e=>{
  if(b.dataset.sort){sort=b.dataset.sort;render()}
  if(b.dataset.cond){cond=b.dataset.cond;render()}
  if(b.dataset.like){if(!needAccount())return;const n=+b.dataset.like;const on=myLikes.has(n);const {error}=on?await sb.from('listing_likes').delete().eq('listing_id',n).eq('user_id',me.id):await sb.from('listing_likes').insert({listing_id:n,user_id:me.id});if(error)return toast('Could not save your like');if(on){myLikes.delete(n);likeCount.set(n,Math.max(0,likeN(n)-1));delete likePrice[n]}else{myLikes.add(n);likeCount.set(n,likeN(n)+1);const it0=items.find(x=>x.id===n);if(it0)likePrice[n]=Number(it0.price)}keepLikePrice();renderBell();const it=items.find(x=>x.id===n);if(it)b.outerHTML=likeBtn(it,false);return}
- if(b.dataset.save){const n=+b.dataset.save;saved.has(n)?saved.delete(n):saved.add(n);keepSaved();render();if(b.closest('.sheet'))b.textContent=saved.has(n)?'Saved ♥':'Save';toast(saved.has(n)?'Saved to My items':'Removed from saved')}
+ if(b.dataset.save){if(!needAccount())return;const n=+b.dataset.save;const on=saved.has(n);const {error}=on?await sb.from('saved_items').delete().eq('listing_id',n).eq('user_id',me.id):await sb.from('saved_items').insert({listing_id:n,user_id:me.id});if(error)return toast('Could not update your saved items');on?saved.delete(n):saved.add(n);render();if(b.closest('.sheet'))b.textContent=saved.has(n)?'Saved ♥':'Save';toast(saved.has(n)?'Saved to My items':'Removed from saved');return}
  if(b.dataset.open)openItem(items.find(i=>i.id==b.dataset.open));
  if(b.dataset.thread){const [l,u]=b.dataset.thread.split(':');const it=items.find(i=>i.id==l);if(it)openChat(it,u)}
  if(b.dataset.chat){const it=items.find(i=>i.id==b.dataset.chat);if(it)openChat(it)}
