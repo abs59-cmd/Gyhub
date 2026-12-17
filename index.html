@@ -514,6 +514,7 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
 .ptiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .ptile{display:grid;justify-items:start;gap:6px;text-align:left;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:16px;padding:14px;position:relative}
 .ptile b{font-size:16px}.ptile small{position:absolute;top:14px;right:14px;color:var(--mut);font-weight:700}.ptile svg{color:var(--or)}
+.ptiles .ptile:nth-child(5){grid-column:1/-1}
 .psec{margin:8px 0 -4px;font:700 18px Outfit,Inter,sans-serif}
 .chk.sw{justify-content:space-between;flex-direction:row-reverse;border:1px solid var(--line);border-radius:14px;padding:10px 12px}
 .chk.sw span{display:grid;gap:2px}.chk.sw small{color:var(--mut);font-size:13px}
@@ -770,7 +771,7 @@ function render(){
  document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.tab==='explore'&&mode!=='map'&&view==='home')||(b.dataset.tab==='local'&&mode==='map'&&view==='home')||(b.dataset.tab==='sell'&&view==='sell')||(b.dataset.tab==='wanted'&&view==='wanted')||(b.dataset.tab==='vans'&&view==='vans')||(b.dataset.tab==='services'&&view==='services')));
  $('#grid').innerHTML=!listLoaded?SKEL:list.length?list.map(card).join(''):`<div class="empty">${items.length?'Nothing matches. Try another category or town.':'No listings yet. Be the first: tap Sell below.'}</div>`;
  const my=items.filter(i=>me&&i.seller_id===me.id),sv=items.filter(i=>saved.has(i.id));
- $('#myGrid').innerHTML=!me?`<div class="empty">Sign in to see your listings.</div>`:my.length?my.map(card).join(''):`<div class="empty">You haven't posted anything yet.</div>`;
+ const forSale=my.filter(i=>!i.sold);$('#myGrid').innerHTML=!me?`<div class="empty">Sign in to see your listings.</div>`:forSale.length?forSale.map(card).join(''):`<div class="empty">Nothing for sale right now. Tap Sell below to add something.</div>`;
  $('#savedGrid').innerHTML=sv.length?sv.map(card).join(''):`<div class="empty">Tap the heart on any item to save it here.</div>`;
  renderThreads();
  $('#acct').innerHTML=me&&profile?(safeUrl(profile.avatar_url)?`<img class="acimg" src="${safeUrl(profile.avatar_url)}" alt="">`:esc(String(profile.name||'?')[0].toUpperCase())):'<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';$('#acct').classList.toggle('on',!!(me&&profile));
@@ -847,7 +848,8 @@ function openProfile(){
  ${iAmSuspended?`<p class="awaynote" style="background:#fde8e8;color:#b42318">Your account is suspended after a report. You can still look around, but you can't post or message. To appeal, email ${esc(CONTACT_EMAIL)}.</p>`:''}
  <div class="pstats"><div><b>${my.filter(i=>!i.sold).length}</b><small>For sale</small></div><div><b>${my.filter(i=>i.sold).length}</b><small>Sold</small></div><div><b>${likes}</b><small>Likes</small></div></div>
  <div class="ptiles">
-  ${tile('mine',I('<path d="M4 7h16v13H4z"/><path d="M9 7V4h6v3"/>'),'My listings',my.length)}
+  ${tile('mine',I('<path d="M4 7h16v13H4z"/><path d="M9 7V4h6v3"/>'),'My listings',my.filter(i=>!i.sold).length)}
+  ${tile('sold',I('<path d="M20 6 9 17l-5-5"/>'),'Sold',my.filter(i=>i.sold).length)}
   ${tile('liked',I('<path d="M7 10v11H3V10zM7 10l4-8c1.7 0 3 1.3 3 3v4h5.5a2 2 0 0 1 2 2.4l-1.6 8A2 2 0 0 1 17.9 21H7"/>'),'Liked',myLikes.size)}
   ${tile('ads',I('<path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M16 8a5 5 0 0 1 0 8"/>'),'My ads',services.filter(x=>x.user_id===me.id).length)}
   ${tile('msgs',I('<path d="M4 5h16v11H9l-5 4z"/>'),'Messages',null)}
@@ -866,6 +868,7 @@ function openProfile(){
    profile.avatar_url=url;render();openProfile();toast('Profile photo updated')}catch(err){toast('Could not update the photo: '+(err.message||'try again'))}};
 }
 function openLiked(){const l=items.filter(i=>myLikes.has(i.id));pickSheet('Liked',l.length?`<div class="grid">${l.map(card).join('')}</div>`:'<div class="empty" style="margin:0">Tap Like on any item and it shows up here.</div>')}
+function openSold(){const l=items.filter(i=>me&&i.seller_id===me.id&&i.sold);pickSheet('Sold',l.length?`<div class="grid">${l.map(card).join('')}</div>`:'<div class="empty" style="margin:0">Nothing sold yet. When you mark an item as sold, it moves here.</div>')}
 function bubbles(i,buyer){
  const list=msgs.filter(m=>m.listing_id===i.id&&m.buyer_id===buyer);
  if(!list.length)return `<div class="chatempty">Say hello and ask anything about the item. Stay safe: meet in a public place and check the item before you pay.</div>`;
@@ -1524,7 +1527,7 @@ document.addEventListener('click',async e=>{
  if(b.dataset.answer){const amt=+b.dataset.amt;if(b.dataset.answer==='accept'&&cur&&!cur.reserved){sb.from('listings').update({reserved:true}).eq('id',cur.id).then(({error})=>{if(!error){cur.reserved=true;render()}})}sendMsg(b.dataset.answer==='accept'?`Offer of £${amt} accepted`:`Offer of £${amt} declined`,b.dataset.answer,amt)}
  if(b.dataset.act==='offer'){const f=$('#offerForm');f.hidden=!f.hidden;if(!f.hidden)$('#offerIn').focus()}
  if(b.dataset.q)sendMsg(b.dataset.q);
- if(b.dataset.ptile){const t=b.dataset.ptile;$('#dlg').hidden=true;if(t==='mine')go('mine');else if(t==='liked')openLiked();else if(t==='ads')go('services');else if(t==='msgs')go('msgs');return}
+ if(b.dataset.ptile){const t=b.dataset.ptile;$('#dlg').hidden=true;if(t==='mine')go('mine');else if(t==='sold')openSold();else if(t==='liked')openLiked();else if(t==='ads')go('services');else if(t==='msgs')go('msgs');return}
  if(b.id==='acct'){if(!sb)toast('Not connected to the database yet');else if(!me)openSignIn();else{openProfile();if(profile)loadServices().then(()=>{if(!$('#dlg').hidden&&$('#profForm')&&!document.activeElement?.closest?.('#profForm'))openProfile()})}}
  const a=b.dataset.act;
  if(a==='close'){$('#dlg').hidden=true;chatOpen=false}
