@@ -354,6 +354,7 @@ nav .dot{font-size:11px;top:6px;background:#e5383b}
 .ratebar{flex:none;border:0;background:#fff4dc;color:#7a5200;font-weight:700;padding:12px 14px;text-align:left;font-size:15px}
 .chatbody{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:6px;padding:14px;background:var(--bg)}
 .chatempty{margin:auto;max-width:300px;text-align:center;color:var(--mut);font-size:14px;line-height:1.5}
+.chatsafe{flex:none;padding:8px 14px;background:var(--soft);color:var(--mut);font-size:12px;line-height:1.35;text-align:center;border-bottom:1px solid var(--line)}.chatsafe b{color:var(--or)}
 .dsep{align-self:center;font-size:12px;color:var(--mut);background:var(--soft);border-radius:10px;padding:2px 10px;margin:6px 0}
 .chatbody .msg{max-width:78%;padding:8px 12px 6px;border-radius:18px;font-size:15.5px;line-height:1.35;overflow-wrap:anywhere}
 .msg em,.offer em{display:block;font-style:normal;font-size:11px;opacity:.65;text-align:right;margin-top:2px}
@@ -886,6 +887,7 @@ function openChat(i,buyer){
  seen[tkey(i.id,curBuyer)]=new Date().toISOString();keepSeen();
  sheet(`<div class="chathead"><button class="back" data-act="close" aria-label="Close">‹</button><span class="mini" style="background:${cat(i.category).c}">${safeUrl(i.photo_url)?`<img src="${safeUrl(i.photo_url)}" alt="">`:art(i.category)}</span><span style="flex:1;min-width:0"><b>${esc(other)}</b> ${starTxt(otherId)}<small>${esc(i.title)} · ${price(i.price)}${i.sold?' · Sold':''}</small></span><button class="linkbtn" data-open="${i.id}">Item</button><button class="back more" data-more="${esc(otherId)}" data-mname="${esc(other)}" aria-label="More options">⋯</button></div>
  ${canReview(i,curBuyer)?`<button class="ratebar" data-rate="${esc(otherId)}">★ How did it go? Rate ${esc(other)}</button>`:''}
+ <div class="chatsafe"><b>⚠ Keep safe:</b> never pay before you see the item, meet in a busy public place, and never share bank details, PINs or codes.</div>
  <div class="chatbody" id="chat">${bubbles(i,curBuyer)}</div>
  <div class="composer">
   ${sell||i.sold?'':`<div class="quick">${['Is this still available?','Can I collect today?','Where can we meet?'].map(q=>`<button data-q="${q}">${q}</button>`).join('')}<button class="offerbtn" data-act="offer">Make offer</button></div>`}
@@ -995,6 +997,7 @@ async function init(){
 
 async function sendMsg(t,kind='text',offer=null){
  t=String(t||'').trim();if((!t&&kind==='text')||!cur||!curBuyer)return;
+ if(kind==='text'){const bad=banned(t);if(bad){const inp=$('#chatIn');if(inp)inp.value=t;return toast('That message looks like it breaks our rules ("'+bad+'"). Please reword it.')}}
  const row={listing_id:cur.id,buyer_id:curBuyer,sender_id:me.id,body:t||kind,kind};if(offer)row.offer=offer;
  const {data,error}=await sb.from('messages').insert(row).select().single();
  if(error){toast('Message not sent. Try again.');return}
@@ -1259,7 +1262,7 @@ let admTab='reports',reportsA=[],suspendedA=[];
 async function loadReports(){if(!isAdmin)return;const [a,b]=await Promise.all([sb.from('reports').select('*').order('created_at',{ascending:false}).limit(200),sb.from('suspended').select('*')]);reportsA=(a.data||[]).map(r=>({...r,status:r.status||'open'}));suspendedA=b.data||[];await loadNames([...reportsA.map(r=>r.target_user),...reportsA.map(r=>r.reporter_id),...suspendedA.map(x=>x.user_id)].filter(Boolean))}
 function openAdmin(){
  const open=reportsA.filter(r=>r.status==='open'),KIND={listing:'Listing',user:'Person',message:'Messages',wanted:'Wanted post',van:'Van ad',service:'Service ad'};
- const tabs=`<div class="seg admseg"><button type="button" data-admtab="reports" aria-pressed="${admTab==='reports'}">Reports${open.length?` (${open.length})`:''}</button><button type="button" data-admtab="ads" aria-pressed="${admTab==='ads'}">Service ads</button></div>`;
+ const tabs=`<div class="seg admseg"><button type="button" data-admtab="reports" aria-pressed="${admTab==='reports'}">Reports${open.length?` (${open.length})`:''}</button><button type="button" data-admtab="new" aria-pressed="${admTab==='new'}">New posts</button><button type="button" data-admtab="ads" aria-pressed="${admTab==='ads'}">Service ads</button></div>`;
  const rrow=r=>{const sus=suspendedA.some(x=>x.user_id===r.target_user);return `<div class="rep ${r.status}"><div class="rtop"><span class="wtag">${KIND[r.kind]||r.kind}</span><small>${ago(r.created_at)}${r.status!=='open'?' · '+r.status:''}</small></div>
   <b>${esc(r.reason)}</b>${r.snapshot?`<p class="rsnap">${esc(r.snapshot)}</p>`:''}
   <small>About: ${esc(names[r.target_user]||'unknown')}${sus?' (suspended)':''} · From: ${esc(names[r.reporter_id]||'someone')}</small>
@@ -1268,7 +1271,12 @@ function openAdmin(){
   ${suspendedA.length?`<span class="lbl">Suspended people</span><div class="alist">${suspendedA.map(x=>`<div class="arow"><span class="aopen"><b>${esc(names[x.user_id]||'Someone')}</b><small>${esc(x.reason||'')}</small></span><button class="adel" data-admunsus="${esc(x.user_id)}">Lift</button></div>`).join('')}</div>`:''}
   <p style="margin:0;color:var(--mut);font-size:13px">Aim to act on every report within 48 hours. Suspended people can still sign in and read, but cannot post, message, review or report.</p>`;
  const ads=`<p style="margin:0;color:var(--mut)">Ads switch on by themselves when Stripe confirms payment. Use this if someone paid another way, or to switch one off.</p><div class="alist">${services.map(s=>`<div class="arow"><span class="aopen"><b>${esc(s.business_name)}</b><small>${esc(s.category)} · ${live(s)?'Live until '+new Date(s.paid_until).toLocaleDateString('en-GB'):'Not live'}</small></span><button class="adel" data-adm1="${s.id}">+1 month</button>${live(s)?`<button class="adel" data-admoff="${s.id}">Off</button>`:''}</div>`).join('')||'<div class="empty" style="margin:0">No ads yet.</div>'}</div>`;
- pickSheet('Admin',tabs+(admTab==='reports'?reps:ads));
+ const recentL=[...items].sort((a,b)=>new Date(b.created_at)-new Date(a.created_at)).slice(0,30);
+ const recentS=[...services].sort((a,b)=>new Date(b.created_at)-new Date(a.created_at)).slice(0,20);
+ const neu=`<p style="margin:0;color:var(--mut)">The newest posts, newest first. Open anything to check it, and remove what breaks the rules.</p>
+  <span class="lbl">Listings</span><div class="alist">${recentL.map(i=>`<div class="arow"><span class="aopen"><b>${esc(i.title)}</b><small>${price(i.price)} · ${esc(i.seller?.name||'someone')} · ${ago(i.created_at)}</small></span><button class="adel" data-admview2="${i.id}">View</button><button class="adel" data-admrmlist="${i.id}">Remove</button></div>`).join('')||'<div class="empty" style="margin:0">Nothing yet.</div>'}</div>
+  <span class="lbl">Service ads</span><div class="alist">${recentS.map(s=>`<div class="arow"><span class="aopen"><b>${esc(s.business_name)}</b><small>${esc(s.category)} · ${ago(s.created_at)} · ${live(s)?'Live':'Not live'}</small></span><button class="adel" data-admrmsvc="${s.id}">Remove</button></div>`).join('')||'<div class="empty" style="margin:0">Nothing yet.</div>'}</div>`;
+ pickSheet('Admin',tabs+(admTab==='reports'?reps:admTab==='new'?neu:ads));
 }
 async function admSet(id,status){const {error}=await sb.from('reports').update({status,handled_at:new Date().toISOString()}).eq('id',id);if(error)return toast('Could not update: '+error.message);await loadReports();openAdmin()}
 
@@ -1487,6 +1495,9 @@ document.addEventListener('click',async e=>{
  if(b.dataset.admdone){return admSet(+b.dataset.admdone,'done')}
  if(b.dataset.admdis){return admSet(+b.dataset.admdis,'dismissed')}
  if(b.dataset.admview){const it=items.find(i=>i.id==b.dataset.admview);if(it)openItem(it);return}
+ if(b.dataset.admview2){const it=items.find(i=>i.id==b.dataset.admview2);if(it)openItem(it);return}
+ if(b.dataset.admrmlist){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Tap again';return}const {error}=await sb.from('listings').delete().eq('id',b.dataset.admrmlist);if(error)return toast('Could not remove: '+error.message);toast('Listing removed');await loadListings();openAdmin();return}
+ if(b.dataset.admrmsvc){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Tap again';return}const {error}=await sb.from('services').delete().eq('id',b.dataset.admrmsvc);if(error)return toast('Could not remove: '+error.message);toast('Ad removed');await loadServices();openAdmin();return}
  if(b.dataset.admrm){const r=reportsA.find(x=>x.id==b.dataset.admrm);if(!r)return;if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Tap again to remove';return}
   const tbl={listing:'listings',wanted:'wanted',van:'vans',service:'services'}[r.kind];const {error}=await sb.from(tbl).delete().eq('id',r.target_id);if(error)return toast('Could not remove: '+error.message);
   await sb.from('reports').update({status:'done',handled_at:new Date().toISOString()}).eq('id',r.id);toast('Removed');await Promise.all([loadReports(),loadListings(),loadServices()]);openAdmin();return}
@@ -1523,11 +1534,14 @@ document.addEventListener('click',async e=>{
 });
 document.addEventListener('click',e=>{const a=e.target.closest('[data-svcc]');if(a&&sb)sb.rpc('bump_service',{p_id:+a.dataset.svcc,p_kind:'contact'}).then(()=>{},()=>{});const w=e.target.closest('[data-svcweb]');if(w&&sb)sb.rpc('bump_service',{p_id:+w.dataset.svcweb,p_kind:'web'}).then(()=>{},()=>{})});
 document.addEventListener('change',e=>{if(e.target.id==='pAway'){$('#pAwayRow').hidden=!e.target.checked;if(e.target.checked&&!$('#pAwayD').value){const d=new Date(Date.now()+7*864e5);$('#pAwayD').value=d.toISOString().slice(0,10)}}});
+const BANNED=/\b(cocaine|heroin|mdma|ecstasy|ketamine|cannabis|methamphetamine|meth|crack cocaine|lsd|dmt|ghb|mephedrone|xanax|diazepam|valium|tramadol|zopiclone|codeine|anabolic steroid|steroids for sale|nitrous oxide|laughing gas|firearm|hand gun|handgun|revolver|shotgun|ammunition|ammo|taser|stun gun|pepper spray|cs gas|flick knife|butterfly knife|zombie knife|knuckle duster|counterfeit|cloned card|fake passport|fake id|fake driving licen|no questions asked|stolen goods|sexual services|prostitute|prostitution)\b/i;
+function banned(...parts){const m=parts.filter(Boolean).join(' ').match(BANNED);return m?m[0]:null}
 document.addEventListener('submit',async e=>{
  const f=e.target;e.preventDefault();
  if(f.id==='vanForm'){
   const phone=ukPhone($('#vPhone').value);if(!/^07[0-9]{9}$/.test(phone))return toast('Enter a UK mobile number starting 07');
   const areas=[...document.querySelectorAll('[data-varea][aria-pressed=true]')].map(x=>x.dataset.varea);if(!areas.length)return toast('Choose at least one area');
+  {const bad=banned($('#vName').value,$('#vNote').value);if(bad)return toast('Sorry — "'+bad+'" isn\'t allowed in a van ad. See our Terms.');}
   const fr=$('#vFrom').value;const row={user_id:me.id,business_name:$('#vName').value.trim(),phone,areas,van_size:$('#vSize').value,price_from:fr===''?null:Math.max(0,Math.min(1000,Math.round(+fr))),two_person:$('#vTwo').checked,note:$('#vNote').value.trim()||null};
   const btn=$('#vBtn'),bt=btn.textContent;btn.disabled=true;try{const ph=[];for(let k=0;k<vDrafts.length;k++){const d=vDrafts[k];if(d.url){ph.push(d.url);continue}btn.textContent=`Uploading photo ${k+1} of ${vDrafts.length}…`;const blob=await shrink(d.f);const path=`${me.id}/v${Date.now()}-${k}.jpg`;const up=await sb.storage.from('photos').upload(path,blob,{contentType:'image/jpeg'});if(up.error)throw up.error;ph.push(sb.storage.from('photos').getPublicUrl(path).data.publicUrl)}row.photos=ph.length?ph:null;row.video_url=await uploadVid('v',btn)}catch(_){btn.disabled=false;btn.textContent=bt;return toast('A photo or the video could not upload. Try again.')}btn.disabled=false;btn.textContent=bt;
   const old=vans.find(x=>x.user_id===me.id);
@@ -1539,6 +1553,7 @@ document.addEventListener('submit',async e=>{
   const web=$('#sWeb').value.trim();if(web&&!/^https:\/\//.test(web))return toast('Website must start with https://');
   const row={business_name:$('#sName').value.trim(),category:$('#sCatS').value,description:$('#sDescS').value.trim(),phone,areas,price_note:$('#sPriceN').value.trim()||null,website:web||null};
   if(row.description.length<10)return toast('Tell people a bit more about your service');
+  {const bad=banned(row.business_name,row.description,row.price_note);if(bad)return toast('Sorry — "'+bad+'" isn\'t allowed in a service ad. See our Terms.');}
   const id=f.dataset.id;let saved;const btn=$('#svcBtn'),bt=btn.textContent;btn.disabled=true;btn.textContent='Saving…';const done=()=>{btn.disabled=false;btn.textContent=bt};
   if(id){const {error}=await sb.from('services').update(row).eq('id',id);if(error)done();if(error)return toast('Could not save: '+(error.message||''));saved=services.find(x=>x.id==id)}
   else{const {data,error}=await sb.rpc('create_service',{p_business_name:row.business_name,p_category:row.category,p_description:row.description,p_phone:row.phone,p_areas:row.areas,p_price_note:row.price_note,p_website:row.website});if(error){done();console.error(error);return toast('Could not save: '+(error.message||'check your details'))}saved={...row,id:data,user_id:me.id}}
@@ -1551,7 +1566,7 @@ document.addEventListener('submit',async e=>{
  if(f.id==='jobQuoteForm'){const q=Math.round(+$('#jqIn').value);if(!($('#jqIn').value!==''&&q>=0&&q<=5000))return toast('Enter your price in pounds');jobSet({status:'quoted',quote:q},`My price for this job is £${q}.`)}
  if(f.id==='jobRateForm'){if(!jobStars)return;const j=curJob;const {error}=await sb.from('van_reviews').insert({van_id:j.van_id,job_id:j.id,reviewer_id:me.id,stars:jobStars,comment:$('#jrTxt').value.trim()||null});if(error)return toast('Could not post the review');await loadVans();openJob(j.id);toast('Thanks for your review')}
  if(f.id==='vanRevForm'){if(!vanStars)return;const {error}=await sb.from('van_reviews').insert({van_id:+f.dataset.van,reviewer_id:me.id,stars:vanStars,comment:$('#vRevTxt').value.trim()||null});if(error)return toast('Could not post the review');await loadVans();openVanReviews(f.dataset.van);toast('Thanks for your review')}
- if(f.id==='wantForm'){const mx=$('#wMax').value;const row={user_id:me.id,title:$('#wTitle').value.trim(),max_price:mx===''?null:Math.max(0,Math.round(+mx)),category:$('#wCat').value||null,note:$('#wNote').value.trim()||null};if(wDrafts.length){const btn=$('#wBtn');btn.disabled=true;try{const ph=[];for(let k=0;k<wDrafts.length;k++){btn.textContent=`Uploading photo ${k+1} of ${wDrafts.length}…`;const blob=await shrink(wDrafts[k].f);const path=`${me.id}/w${Date.now()}-${k}.jpg`;const up=await sb.storage.from('photos').upload(path,blob,{contentType:'image/jpeg'});if(up.error)throw up.error;ph.push(sb.storage.from('photos').getPublicUrl(path).data.publicUrl)}row.photos=ph}catch(_){btn.disabled=false;btn.textContent='Post wanted';return toast('A photo could not upload. Try again.')}}if(vids.w){const btn=$('#wBtn');btn.disabled=true;try{row.video_url=await uploadVid('w',btn)}catch(_){btn.disabled=false;btn.textContent='Post wanted';return toast('The video could not upload. Try again.')}}const {data,error}=await sb.from('wanted').insert(row).select().single();if(error)return toast('Could not post. You can have up to 10 open wanted posts.');wanted.unshift(data);await loadNames([me.id]);renderWanted();$('#dlg').hidden=true;toast('Your wanted post is live')}
+ if(f.id==='wantForm'){const bad=banned($('#wTitle').value,$('#wNote').value);if(bad)return toast('Sorry — "'+bad+'" looks like a prohibited or illegal item, so it can\'t be posted. See our Terms.');const mx=$('#wMax').value;const row={user_id:me.id,title:$('#wTitle').value.trim(),max_price:mx===''?null:Math.max(0,Math.round(+mx)),category:$('#wCat').value||null,note:$('#wNote').value.trim()||null};if(wDrafts.length){const btn=$('#wBtn');btn.disabled=true;try{const ph=[];for(let k=0;k<wDrafts.length;k++){btn.textContent=`Uploading photo ${k+1} of ${wDrafts.length}…`;const blob=await shrink(wDrafts[k].f);const path=`${me.id}/w${Date.now()}-${k}.jpg`;const up=await sb.storage.from('photos').upload(path,blob,{contentType:'image/jpeg'});if(up.error)throw up.error;ph.push(sb.storage.from('photos').getPublicUrl(path).data.publicUrl)}row.photos=ph}catch(_){btn.disabled=false;btn.textContent='Post wanted';return toast('A photo could not upload. Try again.')}}if(vids.w){const btn=$('#wBtn');btn.disabled=true;try{row.video_url=await uploadVid('w',btn)}catch(_){btn.disabled=false;btn.textContent='Post wanted';return toast('The video could not upload. Try again.')}}const {data,error}=await sb.from('wanted').insert(row).select().single();if(error)return toast('Could not post. You can have up to 10 open wanted posts.');wanted.unshift(data);await loadNames([me.id]);renderWanted();$('#dlg').hidden=true;toast('Your wanted post is live')}
  if(f.id==='saveSForm'){const mp=$('#maxP').value;const row={user_id:me.id,q:F.q.trim()||null,category:F.cat!=='all'?F.cat:null,town:F.town!=='all'?F.town:null,max_price:mp===''?null:Math.max(0,Math.round(+mp))};const {data,error}=await sb.from('saved_searches').insert(row).select().single();if(error)return toast(searches.length>=20?'You can keep up to 20 alerts':'Could not save the alert');searches.unshift(data);lastAlert=-1;renderBell();$('#dlg').hidden=true;toast('Alert saved. We\'ll show new matches under the bell.')}
  if(f.id==='chatForm'){const v=$('#chatIn').value;$('#chatIn').value='';sendMsg(v)}
  if(f.id==='offerForm'){const amt=Math.round(+$('#offerIn').value);if(!(amt>0&&amt<=100000))return toast('Enter an amount in pounds');$('#offerForm').hidden=true;$('#offerIn').value='';sendMsg(`Offered £${amt}`,'offer',amt)}
@@ -1582,6 +1597,7 @@ document.addEventListener('submit',async e=>{
   $('#dlg').hidden=true;render();if(cur&&cur.id===it.id)openItem(cur);toast('Price dropped to '+price(np));return}
  if(f.id==='sellForm'){
   if(!needAccount())return;
+  {const bad=banned($('#sTitle').value,$('#sDesc').value);if(bad)return toast('Sorry — "'+bad+'" looks like a prohibited or illegal item, so it can\'t be posted. See our Terms.');}
   let itemPc={};const pcv=$('#sPc').value.trim();
   if(pcv){const m=pcv.toUpperCase().match(/^DN\s?(\d{2})(\s|$|\d)/);const d=m?+m[1]:0;
    if(!(d>=31&&d<=41)){$('#sPcMsg').textContent="That postcode isn't in our area (DN31 to DN41).";$('#sPcMsg').style.color='var(--or)';$('#sPc').focus();return}
