@@ -1481,7 +1481,7 @@ document.addEventListener('click',async e=>{
  if(b.dataset.stown){svcTown=b.dataset.stown;renderServices()}
  if(b.dataset.act==='svcform')openSvcForm();
  if(b.dataset.svcedit)openSvcForm(b.dataset.svcedit);
- if(b.dataset.act==='svcdel'){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Tap again to delete this ad';return}await sb.from('services').delete().eq('id',b.dataset.id);$('#dlg').hidden=true;await loadServices();toast('Ad deleted')}
+ if(b.dataset.act==='svcdel'){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Tap again to delete this ad';return}const {data,error}=await sb.from('services').delete().eq('id',b.dataset.id).select();if(error)return toast('Could not delete: '+(error.message||'try again'));if(!data||!data.length)return toast("Couldn't delete this ad — please refresh and try again.");$('#dlg').hidden=true;await loadServices();toast('Ad deleted')}
  if(b.dataset.svcback){return setSvcAway(b.dataset.svcback,null)}
  if(b.dataset.svcaway){const s=services.find(x=>x.id==b.dataset.svcaway);if(s)openSvcAway(s)}
  if(b.dataset.svcpause){const s=services.find(x=>x.id==b.dataset.svcpause);if(s){const {error}=await sb.from('services').update({paused:!s.paused}).eq('id',s.id);if(!error){s.paused=!s.paused;renderServices()}}}
