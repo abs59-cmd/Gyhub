@@ -154,7 +154,8 @@ nav .dot[hidden]{display:none}
 .facts small{display:block;color:var(--mut);font-size:12px}
 .facts b{font-size:15px;font-weight:600}
 .seller{display:flex;gap:12px;align-items:center;border:1px solid var(--line);border-radius:16px;padding:12px}
-.av{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-weight:700;color:#fff;flex:none}
+.av{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-weight:700;color:#fff;flex:none;overflow:hidden}
+.av img{width:100%;height:100%;object-fit:cover}
 .vb{color:var(--ok);font-weight:600;font-size:13px}
 .spots{display:grid;gap:6px;margin:0;padding:0;list-style:none}
 .spots li{display:flex;gap:10px;align-items:center;font-size:15px}
@@ -486,6 +487,8 @@ button.seller{width:100%;cursor:pointer;color:var(--ink);font:inherit}
 .ttlw{display:flex;align-items:center;gap:14px;min-width:0}
 .ttlw .ttl{white-space:nowrap}
 .sun{flex:none;display:inline-flex;align-items:center;gap:6px;background:var(--soft);border-radius:12px;padding:5px 9px 5px 7px;white-space:nowrap}
+a.btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+.ttlw{flex-wrap:nowrap}.ttlw .sun{flex:none}
 .sun span{display:grid;line-height:1.05}.sun small{font:600 10px/1.1 Inter,sans-serif;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}.sun b{font:700 13px/1.1 Inter,sans-serif;color:var(--ink)}
 @media (max-width:380px){.ttl{font-size:30px}}
 .ostat{margin:0;color:var(--mut);font-size:14px}
@@ -514,6 +517,17 @@ button.seller{width:100%;cursor:pointer;color:var(--ink);font:inherit}
 .chk.sw input:checked{background:#22c55e}.chk.sw input:checked::after{transform:translateX(20px)}
 .ic.av{overflow:hidden}.acimg{width:100%;height:100%;object-fit:cover;border-radius:50%}
 .psub{display:grid;gap:10px;border:1px solid var(--line);border-radius:16px;padding:14px}.psub small{display:block;color:var(--mut);font-size:13px;margin-top:2px}.psub a.btn{display:flex;justify-content:center;text-decoration:none}
+.admseg{grid-template-columns:1fr 1fr}
+.rep{display:grid;gap:6px;border:1px solid var(--line);border-radius:14px;padding:12px}.rep.done,.rep.dismissed{opacity:.55}
+.rtop{display:flex;justify-content:space-between;align-items:center}.rep small{color:var(--mut)}.rsnap{margin:0;padding:8px 10px;background:var(--soft);border-radius:10px;font-size:14px;white-space:pre-line;word-break:break-word}
+.racts{display:flex;flex-wrap:wrap;gap:6px}.racts .adel{width:auto;min-height:38px;padding:8px 12px;font:600 14px Inter,sans-serif;color:var(--ink)}.racts .adel[data-admsus],.racts .adel[data-admrm]{color:#b42318}.rep{min-width:0;overflow:hidden;box-sizing:border-box;width:100%}.alist>*{min-width:0}.repchips{display:flex;flex-wrap:wrap;gap:6px}.repchips button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 12px;font:600 14px Inter,sans-serif}
+.acount.pdrop{background:#16a34a}
+.busnote{margin:2px 2px 10px;color:var(--mut);font-size:13px}
+.btn.goog{background:#fff;color:#1f2937;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;gap:10px}
+.ordiv{display:flex;align-items:center;gap:10px;color:var(--mut);font-size:13px;margin:2px 0}.ordiv::before,.ordiv::after{content:"";height:1px;background:var(--line);flex:1}
+.wasp{color:var(--mut);font-weight:600;font-size:.8em;margin-left:5px}
+.bdg.drop{background:#16a34a;color:#fff}
+.dropcut{color:#16a34a;font:700 14px Inter,sans-serif;margin-left:6px;vertical-align:middle}
 .smedia{display:grid;gap:6px}.smedia video{width:100%;max-height:360px;border-radius:12px;background:#000}
 .vidprev{display:grid;gap:6px}.vidprev video{width:100%;max-height:240px;border-radius:12px;background:#000}
 .sst.on{background:#e2f6ee;color:#0e6b4d}.sst.wait{background:#fff1e5;color:#b45200}
@@ -547,7 +561,7 @@ button.seller{width:100%;cursor:pointer;color:var(--ink);font:inherit}
   <section class="view" id="v-home">
     <div hidden><div class="cats" id="cats"></div><div class="filters" id="filters"></div></div>
     <div class="head"><h2 id="count">New for you</h2><div class="mode" id="modeT"><button data-mode="list">List</button><button data-mode="map">Map</button></div></div>
-    <div class="newbar" id="hello"><span class="nb-ic"><svg width="42" height="42" viewBox="0 0 34 34" aria-hidden="true"><path d="M8 16l9-7 9 7v10H8z" fill="#4fb3e8"/><path d="M14 26v-6h6v6" fill="#ff7a1a"/></svg></span><span class="nb-t">Join GY Hub to sell and message your neighbours.<small>Free · Local postcodes only</small></span><button data-act="signin">Join</button></div>
+    <div class="newbar" id="hello"><span class="nb-ic"><svg width="42" height="42" viewBox="0 0 34 34" aria-hidden="true"><path d="M8 16l9-7 9 7v10H8z" fill="#4fb3e8"/><path d="M14 26v-6h6v6" fill="#ff7a1a"/></svg></span><span class="nb-t">Join GY Hub — your local marketplace and services.<small>Free · Local postcodes only</small></span><button data-act="signin">Join</button></div>
     <div class="activef" id="activeF"></div>
     <div class="mapbox" id="map" hidden></div>
     <div class="grid" id="grid"><div class="loading">Loading listings…</div></div>
@@ -576,6 +590,7 @@ button.seller{width:100%;cursor:pointer;color:var(--ink);font:inherit}
     <div class="head"><h2>Live buses</h2><small id="busUpd">Loading…</small></div>
     <div class="filters" id="lineChips"></div>
     <div id="busMap" role="region" aria-label="Map of live buses"></div>
+    <p class="busnote">The map updates on its own every 15 seconds while it's open — no need to refresh. Tap a stop for the buses near it.</p>
     <button class="btn dark" id="nearBtn" style="width:100%">Show buses and stops near me</button>
     <div id="stopsBox" hidden>
       <div class="head"><h2>Stops near you</h2><small>Tap for arrival times</small></div>
@@ -647,6 +662,7 @@ const CONTACT_EMAIL = 'hello@gyhub.uk';
 const STRIPE_SERVICE_LINK = 'https://buy.stripe.com/dRm14peBq5qkeg90aOd7q01'; // your Stripe Payment Link for the £10/month service ad, e.g. https://buy.stripe.com/...
 const STRIPE_PORTAL_LINK = 'https://billing.stripe.com/p/login/eVq9AV2SI060c816zcd7q00'; // Stripe customer portal login link, so advertisers can cancel or change their card
 const SERVICE_PRICE = 10; // an email you check, shown in the Privacy Policy and Terms
+const GOOGLE_AUTH = true; // set to true after you turn on Google in Supabase Auth providers
 const CARTO_KEY = 'cb1_5qso_1_501eb427001b3ddba9185030'; // free key from carto.com/basemaps/apikey for the modern map style
 // =============================================
 
@@ -681,6 +697,8 @@ const mapLink=(s,t)=>`https://www.google.com/maps/search/?api=1&query=${encodeUR
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const cat=k=>CATS.find(c=>c.id===k)||CATS[0];
 const price=p=>p?'£'+Number(p).toLocaleString('en-GB'):'Free';
+const hasDrop=i=>i.was_price!=null&&Number(i.was_price)>Number(i.price);
+const priceTag=i=>hasDrop(i)?`${price(i.price)} <s class="wasp">${price(i.was_price)}</s>`:price(i.price);
 const ago=t=>{const h=Math.round((Date.now()-new Date(t))/36e5);return h<1?'Just now':h<24?`${h}h ago`:`${Math.round(h/24)}d ago`};
 const art=k=>`<svg viewBox="0 0 64 64" aria-hidden="true">${cat(k).s}</svg>`;
 const safeUrl=u=>typeof u==='string'&&u.startsWith('https://')?esc(u):'';
@@ -704,21 +722,25 @@ const ph0=i=>`<div class="ph" style="background:${cat(i.category).c}">${safeUrl(
 const ICON_EYE='<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:-3px"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/></svg>';
 const ICON_LIKE='<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:-3px"><path d="M7 10v11H3V10zM7 10l4-8c1.7 0 3 1.3 3 3v4h5.5a2 2 0 0 1 2 2.4l-1.6 8A2 2 0 0 1 17.9 21H7" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>';
 let likeCount=new Map(),myLikes=new Set(),stats=new Map();
+let likePrice={};try{likePrice=JSON.parse(localStorage.getItem('gylikeprice')||'{}')}catch(e){}
+const keepLikePrice=()=>{try{localStorage.setItem('gylikeprice',JSON.stringify(likePrice))}catch(e){}};
+const priceDrops=()=>items.filter(i=>myLikes.has(i.id)&&!i.sold&&likePrice[i.id]!=null&&Number(i.price)<Number(likePrice[i.id]));
+function syncLikePrices(){let ch=false;for(const id of myLikes){const it=items.find(i=>i.id===id);if(it&&likePrice[id]==null){likePrice[id]=Number(it.price);ch=true}}for(const k of Object.keys(likePrice))if(!myLikes.has(+k)){delete likePrice[k];ch=true}if(ch)keepLikePrice()}
 const likeN=id=>likeCount.get(Number(id))||0;
-const myStat=(k,id)=>stats.get(k+':'+id)||{views:0,contacts:0};
+const myStat=(k,id)=>stats.get(k+':'+id)||{views:0,contacts:0,web:0};
 const isAway=d=>!!d&&d>=new Date().toISOString().slice(0,10);
 const dShort=d=>new Date(d+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short'});
 const awayNote=(d,who)=>isAway(d)?`<p class="awaynote">${who} is on holiday until ${dShort(d)}. Replies may be slow.</p>`:'';
 const likeBtn=(i,mine)=>mine?'':`<button class="btn ghost${myLikes.has(i.id)?' liked':''}" data-like="${i.id}">${ICON_LIKE} ${myLikes.has(i.id)?'Liked':'Like'}${likeN(i.id)?' '+likeN(i.id):''}</button>`;
 async function loadLikes(){if(!sb)return;try{const {data}=await sb.rpc('like_counts');likeCount=new Map((data||[]).map(r=>[Number(r.listing_id),Number(r.n)]))}catch(e){}
- if(me){const {data}=await sb.from('listing_likes').select('listing_id');myLikes=new Set((data||[]).map(r=>Number(r.listing_id)))}else myLikes=new Set()}
-async function loadStats(){stats=new Map();if(!me||!sb)return;try{const {data}=await sb.rpc('my_stats');for(const r of data||[])stats.set(r.kind+':'+r.id,{views:r.views,contacts:r.contacts})}catch(e){}}
+ if(me){const {data}=await sb.from('listing_likes').select('listing_id');myLikes=new Set((data||[]).map(r=>Number(r.listing_id)));syncLikePrices()}else myLikes=new Set();renderBell()}
+async function loadStats(){stats=new Map();if(!me||!sb)return;try{const {data}=await sb.rpc('my_stats');for(const r of data||[])stats.set(r.kind+':'+r.id,{views:r.views,contacts:r.contacts,web:r.web_clicks||0})}catch(e){}}
 let gySeen;try{gySeen=new Set(JSON.parse(sessionStorage.getItem('gyseen')||'[]'))}catch(e){gySeen=new Set()}
 function bumpOnce(key,fn){if(gySeen.has(key))return;gySeen.add(key);try{sessionStorage.setItem('gyseen',JSON.stringify([...gySeen]))}catch(e){}Promise.resolve(fn()).then(()=>{},()=>{})}
 const badge=i=>{if(isAway(i.seller?.away_until))return 'Seller away';const hrs=(Date.now()-new Date(i.created_at))/36e5;return hrs<24?'Just listed':(profile&&i.seller?.town===profile.town?'Nearby':esc(i.seller?.town||''))};
 const itemUrl=i=>location.origin+location.pathname+'#item-'+i.id;
 const waLink=i=>'https://wa.me/?text='+encodeURIComponent(`${i.title} for ${i.price?'£'+i.price:'free'} on GY Hub, the local marketplace for Grimsby, Cleethorpes and Immingham: ${itemUrl(i)}`);
-const card=i=>`<article class="item"><button class="open" data-open="${i.id}"><div class="ph" style="background-color:${cat(i.category).c}">${pics(i)[0]?`<img src="${pics(i)[0]}" alt="" loading="lazy">`:art(i.category)}${i.reserved&&!i.sold?'<span class="bdg rsv">Reserved</span>':badge(i)?`<span class="bdg">${badge(i)}</span>`:''}${pics(i).length>1?`<span class="npics">${pics(i).length}</span>`:''}${i.video_url?'<span class="vbadge" aria-label="Has a video">▶</span>':''}${i.sold?'<div class="sold">Sold</div>':''}</div><div class="cap"><b>${price(i.price)}</b> · ${esc(i.title)}</div></button></article>`;
+const card=i=>`<article class="item"><button class="open" data-open="${i.id}"><div class="ph" style="background-color:${cat(i.category).c}">${pics(i)[0]?`<img src="${pics(i)[0]}" alt="" loading="lazy">`:art(i.category)}${i.reserved&&!i.sold?'<span class="bdg rsv">Reserved</span>':badge(i)?`<span class="bdg">${badge(i)}</span>`:''}${pics(i).length>1?`<span class="npics">${pics(i).length}</span>`:''}${i.video_url?'<span class="vbadge" aria-label="Has a video">▶</span>':''}${i.sold?'<div class="sold">Sold</div>':hasDrop(i)?'<span class="bdg drop">Reduced</span>':''}</div><div class="cap"><b>${priceTag(i)}</b> · ${esc(i.title)}</div></button></article>`;
 const oldCard=i=>`<article class="item"><button class="hrt" data-save="${i.id}" aria-label="Save">${heart(saved.has(i.id))}</button><button class="open" data-open="${i.id}">${ph(i)}<div class="meta"><b>${price(i.price)}</b><span class="t">${esc(i.title)}</span><small>${tick}${esc(i.seller?.town)} · ${ago(i.created_at)}</small></div></button></article>`;
 
 $('#cats').innerHTML=CATS.map(c=>`<button class="cat" data-cat="${c.id}"><i style="background:${c.c}"><svg viewBox="0 0 64 64" width="30" aria-hidden="true">${c.s}</svg></i>${c.n}</button>`).join('');
@@ -732,7 +754,7 @@ function render(){
  document.querySelectorAll('[data-sort]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.sort===sort));
  document.querySelectorAll('[data-cond]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.cond===cond));
  const q=F.q.trim().toLowerCase();
- const list=items.filter(i=>!blocked.has(i.seller_id)).filter(i=>(F.cat==='all'||i.category===F.cat||(F.cat==='free'&&!i.price))&&(mode!=='map'||!F.pc||i.seller?.postcode_district===F.pc)&&(F.town==='all'||i.seller?.town===F.town)&&(!q||(i.title+' '+(i.description||'')).toLowerCase().includes(q)))
+ const list=items.filter(i=>!blocked.has(i.seller_id)&&!i.sold).filter(i=>(F.cat==='all'||i.category===F.cat||(F.cat==='free'&&!i.price))&&(mode!=='map'||!F.pc||i.seller?.postcode_district===F.pc)&&(F.town==='all'||i.seller?.town===F.town)&&(!q||(i.title+' '+(i.description||'')).toLowerCase().includes(q)))
   .sort((a,b)=>(a.sold-b.sold)||(sort==='low'?a.price-b.price:sort==='high'?b.price-a.price:new Date(b.created_at)-new Date(a.created_at)));
  document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===mode));$('#map').hidden=mode!=='map';if(mode==='map')drawMap(items.filter(i=>(F.cat==='all'||i.category===F.cat)&&!i.sold));
  const lbl=[F.cat!=='all'?cat(F.cat).n:null,F.town!=='all'?F.town:null].filter(Boolean);
@@ -777,17 +799,25 @@ function needAccount(){if(!sb){toast('Not connected to the database yet');return
 const closeBtn='<button type="button" class="btn ghost" data-act="close" style="min-height:44px">Close</button>';
 function sheet(html){$('#sheet').classList.remove('chatsheet');chatOpen=false;$('#sheet').innerHTML=html;$('#dlg').hidden=false}
 function openSignIn(){
- sheet(`<form class="sb" id="signForm" style="padding-top:22px"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h2>Sign in</h2>${closeBtn}</div>
- <p style="margin:0">We'll email you a sign-in link. No password needed.</p>
- <p style="margin:0;font-size:13px;color:var(--mut)">By joining you agree to our <button type="button" class="inl" data-legal="terms">Terms of Use</button> and <button type="button" class="inl" data-legal="privacy">Privacy Policy</button>. You must be 18 or over.</p>
+ sheet(`<form class="sb" id="signForm" style="padding-top:22px"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h2>Join GY Hub</h2>${closeBtn}</div>
+ <p style="margin:0;font-weight:600">Your local marketplace and services for Grimsby, Cleethorpes and Immingham.</p>
+ ${GOOGLE_AUTH?`<button type="button" class="btn goog" id="googBtn"><svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#4285F4" d="M45 24.5c0-1.6-.1-3.1-.4-4.5H24v8.5h11.8c-.5 2.7-2 5-4.4 6.6v5.5h7.1C42.7 36.8 45 31.1 45 24.5z"/><path fill="#34A853" d="M24 46c6 0 11-2 14.6-5.4l-7.1-5.5c-2 1.3-4.5 2.1-7.5 2.1-5.8 0-10.7-3.9-12.5-9.1H4.1v5.7C7.7 41.1 15.2 46 24 46z"/><path fill="#FBBC05" d="M11.5 28.1c-.5-1.3-.7-2.7-.7-4.1s.3-2.8.7-4.1v-5.7H4.1C2.8 17 2 20.4 2 24s.8 7 2.1 9.8l7.4-5.7z"/><path fill="#EA4335" d="M24 10.8c3.3 0 6.2 1.1 8.5 3.3l6.3-6.3C35 4.1 30 2 24 2 15.2 2 7.7 6.9 4.1 14.2l7.4 5.7C13.3 14.7 18.2 10.8 24 10.8z"/></svg>Continue with Google</button>
+ <div class="ordiv"><span>or</span></div>`:''}
  <label><span class="lbl">Email</span><input id="email" type="email" required autocomplete="email" placeholder="you@example.com"></label>
- <button class="btn">Email me a link</button><p class="vmsg" id="signMsg"></p></form>`);
+ <label><span class="lbl">Password <small style="color:var(--mut);font-weight:400">(at least 6 letters)</small></span><input id="pw" type="password" minlength="6" autocomplete="current-password" placeholder="Choose a password"></label>
+ <button class="btn">Continue</button>
+ <button type="button" class="inl" id="magicBtn" style="margin-top:2px">Email me a sign-in link instead</button>
+ <p class="vmsg" id="signMsg"></p>
+ <p style="margin:6px 0 0;font-size:13px;color:var(--mut)">New here? Enter your email and a password to create your account. By joining you agree to our <button type="button" class="inl" data-legal="terms">Terms</button> and <button type="button" class="inl" data-legal="privacy">Privacy Policy</button>. You must be 18 or over.</p></form>`);
+ $('#googBtn')?.addEventListener('click',async()=>{try{await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname}})}catch(e){toast('Google sign-in is not ready yet')}});
+ $('#magicBtn')?.addEventListener('click',async()=>{const em=$('#email').value.trim();if(!em)return $('#signMsg').textContent='Type your email first.';const {error}=await sb.auth.signInWithOtp({email:em,options:{emailRedirectTo:location.origin+location.pathname}});$('#signMsg').textContent=error?'Something went wrong. Check the email and try again.':'Check your email and tap the link to sign in.'});
 }
 function openProfile(){
  const today=new Date().toISOString().slice(0,10),aw=isAway(profile?.away_until);
  const settings=`<label><span class="lbl">First name</span><input id="pName" required maxlength="40" value="${esc(profile?.name||'')}" autocomplete="given-name"></label>
  <label><span class="lbl">Postcode</span><input id="pc" required placeholder="DN35 8AB" autocomplete="postal-code" value="${esc(profile?.postcode_district||'')}"></label>
  <label class="chk sw"><input type="checkbox" role="switch" id="pAway"${aw?' checked':''}><span><b>Holiday mode</b><small>Shows buyers you're away and may reply late</small></span></label>
+ ${profile?`<label class="chk sw"><input type="checkbox" role="switch" id="pMail"${profile.email_notify===false?'':' checked'}><span><b>Email me about new messages</b><small>At most one email per chat every 30 minutes</small></span></label>`:''}
  <label id="pAwayRow"${aw?'':' hidden'}><span class="lbl">Back on</span><input type="date" id="pAwayD" value="${esc(aw?profile.away_until:'')}" min="${today}"></label>
  <p class="vmsg" id="pcMsg"></p>
  <button class="btn">${profile?'Save changes':'Save'}</button>`;
@@ -808,6 +838,7 @@ function openProfile(){
   <p class="pmeta">${r?`<span class="rt">★ ${r.avg.toFixed(1)}</span> · ${r.n} review${r.n>1?'s':''}`:'No reviews yet'}${since?` · Member since ${since}`:''}</p>
   ${aw?`<p class="awaynote" style="width:100%">Holiday mode is on until ${dShort(profile.away_until)}</p>`:''}
  </div>
+ ${iAmSuspended?`<p class="awaynote" style="background:#fde8e8;color:#b42318">Your account is suspended after a report. You can still look around, but you can't post or message. To appeal, email ${esc(CONTACT_EMAIL)}.</p>`:''}
  <div class="pstats"><div><b>${my.filter(i=>!i.sold).length}</b><small>For sale</small></div><div><b>${my.filter(i=>i.sold).length}</b><small>Sold</small></div><div><b>${likes}</b><small>Likes</small></div></div>
  <div class="ptiles">
   ${tile('mine',I('<path d="M4 7h16v13H4z"/><path d="M9 7V4h6v3"/>'),'My listings',my.length)}
@@ -819,7 +850,7 @@ function openProfile(){
  <h3 class="psec">Settings</h3>
  ${settings}
  ${blocked.size?`<div id="blockList"><span class="lbl">Blocked people</span><div class="alist">${[...blocked].map(u=>`<div class="arow"><span class="aopen"><b>${esc(names[u]||'Someone')}</b></span><button type="button" class="adel" data-unblock="${esc(u)}" aria-label="Unblock">Unblock</button></div>`).join('')}</div></div>`:''}
- ${isAdmin?'<button type="button" class="btn dark" data-act="admin">Admin: service ads</button>':''}
+ ${isAdmin?'<button type="button" class="btn dark" data-act="admin">Admin: reports and ads</button>':''}
  <div class="legal"><button type="button" data-legal="privacy">Privacy Policy</button><button type="button" data-legal="terms">Terms of Use</button></div>
  <button type="button" class="report" data-act="signout">Sign out</button>
  <button type="button" class="report danger" data-act="delacct">Delete my account</button></form>`);
@@ -880,20 +911,26 @@ function openRate(uid){
  <button class="btn" id="rateBtn" disabled>Post review</button></form>`);
 }
 function wireGal(){const g=document.getElementById('gal');if(!g)return;g.addEventListener('scroll',()=>{const k=Math.round(g.scrollLeft/g.clientWidth);document.querySelectorAll('#gdots i').forEach((d,j)=>d.classList.toggle('on',j===k))},{passive:true})}
+function openReduce(i){if(!needAccount())return;
+ pickSheet('Reduce the price',`<form class="form" id="reduceForm" data-id="${i.id}" style="margin:0;border:0;padding:0">
+ <p style="margin:0;color:var(--mut)">Current price: <b>${price(i.price)}</b>${hasDrop(i)?` (was ${price(i.was_price)})`:''}. The old price shows crossed out, so buyers see the drop.</p>
+ <label><span class="lbl">New lower price (£)</span><input id="redP" type="number" inputmode="numeric" min="0" max="${Math.max(0,Number(i.price)-1)}" required placeholder="e.g. ${Math.max(0,Math.floor(Number(i.price)*0.8))}"></label>
+ <button class="btn">Drop the price</button></form>`)}
 function openItem(i,buyer){
  cur=i;const mine=me&&i.seller_id===me.id;curBuyer=mine?buyer||null:me?.id||null;
  let actions='';
-  if(mine){const bs=[...new Set(msgs.filter(m=>m.listing_id===i.id).map(m=>m.buyer_id))];actions=(bs.length?`<div><span class="lbl">Chats about this item</span><div class="list">${bs.map(u=>`<button class="thread" data-thread="${i.id}:${esc(u)}"><span style="flex:1;min-width:0"><b>${esc(names[u]||'Buyer')}</b> ${starTxt(u)}</span><span class="chev">›</span></button>`).join('')}</div></div>`:'')+(i.sold?'':`<button class="btn ghost" data-act="reserve">${i.reserved?'Remove Reserved label':'Mark as Reserved'}</button>`)+`<div class="acts"><button class="btn dark" data-act="sold">${i.sold?'Mark as available':'Mark as sold'}</button><button class="btn ghost" data-act="del">Delete</button></div>`}
+  if(mine){const bs=[...new Set(msgs.filter(m=>m.listing_id===i.id).map(m=>m.buyer_id))];actions=(bs.length?`<div><span class="lbl">Chats about this item</span><div class="list">${bs.map(u=>`<button class="thread" data-thread="${i.id}:${esc(u)}"><span style="flex:1;min-width:0"><b>${esc(names[u]||'Buyer')}</b> ${starTxt(u)}</span><span class="chev">›</span></button>`).join('')}</div></div>`:'')+(i.sold?'':`<button class="btn ghost" data-act="reduce">Reduce price${hasDrop(i)?' again':''}</button>`)+(i.sold?'':`<button class="btn ghost" data-act="reserve">${i.reserved?'Remove Reserved label':'Mark as Reserved'}</button>`)+`<div class="acts"><button class="btn dark" data-act="sold">${i.sold?'Mark as available':'Mark as sold'}</button><button class="btn ghost" data-act="del">Delete</button></div>`}
  else if(!me)actions=`<button class="btn" data-act="signin">Sign in to message ${esc(i.seller?.name)}</button>`;
   else if(profile&&!mine)actions=`<button class="btn" data-chat="${i.id}">${msgs.some(m=>m.listing_id===i.id&&m.buyer_id===me.id)?'Open chat with ':'Message '}${esc(i.seller?.name)}</button>`;
  else actions=`<button class="btn" data-act="profile">Finish your profile to message</button>`;
  const seat=/car seat/i.test(i.title)?`<p class="warn">Buying a second-hand car seat? Only buy one if you know its history and it has never been in an accident.</p>`:'';
  const ps=pics(i);
  const gal=ps.length>1?`<div class="gal" id="gal">${ps.map((u,k)=>`<img src="${u}" alt="Photo ${k+1} of ${ps.length}" loading="lazy">`).join('')}</div><div class="gdots" id="gdots">${ps.map((_,k)=>`<i${k?'':' class="on"'}></i>`).join('')}</div>`:ph0(i);
+ if(likePrice[i.id]!=null&&Number(i.price)<Number(likePrice[i.id])){const was=likePrice[i.id];likePrice[i.id]=Number(i.price);keepLikePrice();setTimeout(()=>{renderBell();toast(`Price dropped from ${price(was)}`)},300)}
  if(!mine&&sb)bumpOnce('l'+i.id,()=>sb.rpc('bump_listing_view',{p_id:i.id}));
  sheet(`<div style="position:relative">${gal}<button class="x" data-act="close" aria-label="Close">×</button>${i.reserved&&!i.sold?'<span class="rsvtag">Reserved</span>':''}</div>
  <div class="sb">
-  <div><div class="pr">${price(i.price)}</div><h2>${esc(i.title)}</h2></div>
+  <div><div class="pr">${priceTag(i)}${hasDrop(i)?` <span class="dropcut">↓ ${price(i.was_price-i.price)} off</span>`:''}</div><h2>${esc(i.title)}</h2></div>
   <div class="facts"><div><small>Condition</small><b>${esc(condLabel(i.condition))}</b></div><div><small>Category</small><b>${esc(cat(i.category).n)}</b></div><div><small>Posted</small><b>${ago(i.created_at)}</b></div></div>
   ${vidTag(i.video_url)}${i.description?`<p style="margin:0;white-space:pre-line">${esc(i.description)}</p>`:''}${seat}
   <button class="seller" data-seller="${esc(i.seller_id)}" data-name="${esc(i.seller?.name)}"><div class="av" style="background:${colOf(i.seller_id)}">${esc((i.seller?.name||'?')[0])}</div><div style="text-align:left"><b>${esc(i.seller?.name)}</b> ${starTxt(i.seller_id)}<br><span class="vb">✓ Local · ${esc(i.seller?.postcode_district)}, ${esc(i.seller?.town)}</span></div><span class="chev">›</span></button>
@@ -901,7 +938,7 @@ function openItem(i,buyer){
   ${mine?`<p class="ostat">${ICON_EYE} ${myStat('listing',i.id).views} views · ${likeN(i.id)} likes</p>`:''}${awayNote(i.seller?.away_until,'The seller')}
   ${actions}
   <div class="sharerow">${!mine?`<button class="btn ghost" data-save="${i.id}">${saved.has(i.id)?'Saved ♥':'Save'}</button>`:''}${likeBtn(i,mine)}<button class="btn ghost" data-share="${i.id}">Share</button></div>
-  ${me&&!mine?'<button class="report" data-act="report">Report this listing</button>':''}
+  ${me&&!mine?`<button class="report" data-rep="listing" data-rid="${i.id}" data-ruid="${esc(i.seller_id)}" data-rsnap="${esc([i.title,i.description].filter(Boolean).join(' — ').slice(0,600))}">Report this listing</button>`:''}
  </div>`);
  wireGal();
 }
@@ -1084,9 +1121,9 @@ privacy:()=>`<p class="lmeta">Last updated ${new Date(2026,11,15).toLocaleDateSt
 <h3>Who we are</h3><p>GY Hub is a local marketplace for Grimsby, Cleethorpes and Immingham, run by ${who()}. We are the data controller for the information below. Contact us at ${mail()}.</p>
 <h3>What we collect</h3><ul><li><b>Account:</b> your email address, so we can send sign-in links.</li><li><b>Profile:</b> your first name and your postcode district (for example DN35). We never store your full postcode or address.</li><li><b>What you post:</b> listings, photos, videos, prices, wanted posts and reviews.</li><li><b>Messages</b> you send to other users, including offers.</li><li><b>Settings:</b> saved search alerts and people you block.</li><li><b>Businesses that advertise:</b> the business name, phone number, areas, prices and website they choose to show publicly, and whether they have paid.</li><li><b>Van drivers:</b> the business name, mobile number, areas and prices they choose to show publicly, and van job requests and messages between drivers and customers.</li><li><b>Likes and counts:</b> which listings you like, and how many times listings and service ads are viewed or contacted. Views are counted without recording who viewed. Sellers only see the totals.</li><li><b>Technical data:</b> our providers keep short logs such as IP address and browser type to keep the service secure.</li></ul>
 <p>When you use "near me" on the bus map, your location stays on your phone. We do not store it.</p>
-<h3>Why we use it</h3><ul><li>To run GY Hub for you: sign-in, showing your items, delivering messages (contract).</li><li>To keep people safe: checking you are local, handling reports, stopping scams and abuse (legitimate interests).</li></ul><p>We do not sell your data or use it for advertising.</p>
+<h3>Why we use it</h3><ul><li>To run GY Hub for you: sign-in, showing your items, delivering messages and emailing you when you get one, which you can turn off in your profile (contract).</li><li>To keep people safe: checking you are local, handling reports, stopping scams and abuse (legitimate interests).</li></ul><p>We do not sell your data or use it for advertising.</p>
 <h3>Who can see what</h3><ul><li><b>Everyone:</b> your first name, postcode district, town, listings, photos, reviews and wanted posts.</li><li><b>Only the two people in a chat:</b> your messages and offers.</li><li><b>Only you:</b> your email, saved alerts and blocked list.</li></ul>
-<h3>Services we use</h3><ul><li><b>Supabase</b>: database, sign-in and photo storage.</li><li><b>Stripe</b>: card payments for service ads. We never see your card details.</li><li><b>GitHub Pages</b>: hosts the website.</li><li><b>CARTO and OpenStreetMap</b>: map images.</li><li><b>Department for Transport Bus Open Data</b>: live bus positions.</li><li><b>bustimes.org</b>: arrival times, only when you open them.</li><li><b>Google Fonts, cdnjs and jsDelivr</b>: fonts and code libraries.</li></ul><p>These providers may see your IP address when your browser loads from them. Some may store data outside the UK, with legal safeguards in place.</p>
+<h3>Services we use</h3><ul><li><b>Supabase</b>: database, sign-in and photo storage.</li><li><b>Resend</b>: sends sign-in emails and message alerts.</li><li><b>Stripe</b>: card payments for service ads. We never see your card details.</li><li><b>GitHub Pages</b>: hosts the website.</li><li><b>CARTO and OpenStreetMap</b>: map images.</li><li><b>Department for Transport Bus Open Data</b>: live bus positions.</li><li><b>bustimes.org</b>: arrival times, only when you open them.</li><li><b>Google Fonts, cdnjs and jsDelivr</b>: fonts and code libraries.</li></ul><p>These providers may see your IP address when your browser loads from them. Some may store data outside the UK, with legal safeguards in place.</p>
 <h3>How long we keep it</h3><p>We keep your data while you have an account. Wanted posts end after 14 days. You can delete your account at any time in your profile, which removes your profile, listings, messages, reviews you wrote and alerts. To remove your sign-in email as well, email us.</p>
 <h3>Your rights</h3><p>You can ask to see, correct or delete your data, or object to how we use it. Email ${mail()}. If you are unhappy with our answer, you can complain to the Information Commissioner's Office at ico.org.uk.</p>
 <h3>Storage on your phone</h3><p>We store your sign-in session, saved items and which chats you have read in your browser. We do not use advertising or tracking cookies.</p>`,
@@ -1098,28 +1135,40 @@ terms:()=>`<p class="lmeta">Last updated ${new Date(2026,11,15).toLocaleDateStri
 <h3>Behaviour</h3><p>Be respectful. No harassment, spam, scams or fake reviews. Reviews must be about a real sale. You can block anyone and report any listing.</p>
 <h3>Our rights</h3><p>We can remove listings, reviews or wanted posts, and suspend accounts, that break these rules or the law.</p>
 <h3>Man &amp; van</h3><p>Van drivers listed on GY Hub are independent. We don't check them, and any job is agreed directly between you and the driver. Drivers must have the right licence and insurance for the work they do. Only customers who book a driver through GY Hub, and whose job the driver marks as done, can review them.</p>
-<h3>Service ads</h3><p>Businesses can advertise a service for £10 a month, paid by card through Stripe. The ad goes live when payment is confirmed and renews each month until you cancel. You can cancel any time from Manage subscription in your profile. Deleting an ad does not cancel the payment. If you cancel, your ad stays up until the end of the month you paid for. Ads must be honest, legal and for services you are qualified and insured to provide. We can remove an ad that breaks these rules. You can ask for help with a payment at any time using the contact details above.</p>
+<h3>Reporting and complaints</h3><p>You can report any listing, wanted post, van or service ad, person, or chat, using the Report button. Only the GY Hub team sees reports, and the person is not told who reported them. We aim to look at every report within 48 hours. We may remove content, or suspend an account so it cannot post or message. If you think we got a decision wrong, or want to complain about how we handled a report, email us using the contact details above and we will reply within 7 days. If someone is in danger, call 999.</p><h3>Service ads</h3><p>Businesses can advertise a service for £10 a month, paid by card through Stripe. The ad goes live when payment is confirmed and renews each month until you cancel. You can cancel any time from Manage subscription in your profile. Deleting an ad does not cancel the payment. If you cancel, your ad stays up until the end of the month you paid for. Ads must be honest, legal and for services you are qualified and insured to provide. We can remove an ad that breaks these rules. You can ask for help with a payment at any time using the contact details above.</p>
 <h3>Other paid features</h3><p>If we add other paid features, we will show the price and terms before you pay.</p>
 <h3>Liability</h3><p>GY Hub is provided as it is. We do not check every item or user, and we are not responsible for items, payments or meetings between users, as far as the law allows. Nothing here limits your legal rights as a consumer.</p>
 <h3>Changes and law</h3><p>We may update these terms and will show the date above. These terms are governed by the law of England and Wales. Questions: ${mail()}.</p>`};
 function openLegal(k){pickSheet(k==='privacy'?'Privacy Policy':'Terms of Use',`<div class="legaltxt">${LEGAL[k]()}</div>`)}
 
 // ===== Block =====
-function openMore(uid,name){pickSheet(esc(name),`<div class="alist">${blocked.has(uid)?`<button class="btn ghost" data-unblock="${esc(uid)}">Unblock ${esc(name)}</button>`:`<button class="btn dangerb" data-block="${esc(uid)}" data-bname="${esc(name)}">Block ${esc(name)}</button><p style="margin:0;color:var(--mut);font-size:14px">They won't be able to message you, and you won't see their items or wanted posts. They are not told.</p>`}${cur?`<button class="btn ghost" data-act="report">Report this listing</button>`:''}</div>`)}
+const repBtn=(kind,id,uid,snap,label)=>me&&uid!==me?.id?`<button type="button" class="report" data-rep="${kind}" data-rid="${id??''}" data-ruid="${esc(uid||'')}" data-rsnap="${esc(String(snap||'').slice(0,600))}">${label||'Report'}</button>`:'';
+const REP_WHY=['Scam or fraud','Banned item','Harassment or threats','Sexual content','Hate','Something else'];
+let repCtx=null;
+function openReport(kind,id,uid,snap){if(!needAccount())return;repCtx={kind,id:id?+id:null,uid:uid||null,snap:snap||''};
+ const what={listing:'listing',user:'person',message:'messages',wanted:'wanted post',van:'van ad',service:'service ad'}[kind]||'post';
+ sheet(`<form class="sb" id="repForm" style="padding-top:22px"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h2>Report this ${what}</h2>${closeBtn}</div>
+ <p style="margin:0;color:var(--mut)">Reports go to the GY Hub team only. The person is not told who reported them. We aim to look at every report within 48 hours.</p>
+ <div class="chips repchips">${REP_WHY.map(r=>`<button type="button" data-repwhy="${r}">${r}</button>`).join('')}</div>
+ <label><span class="lbl">What happened?</span><textarea id="repWhy" required maxlength="300" placeholder="e.g. Asked me to pay by bank transfer before meeting"></textarea></label>
+ <p style="margin:0;color:var(--mut);font-size:13px">If someone is in danger, call 999.</p>
+ <button class="btn">Send report</button></form>`)}
+function openMore(uid,name){pickSheet(esc(name),`<div class="alist">${blocked.has(uid)?`<button class="btn ghost" data-unblock="${esc(uid)}">Unblock ${esc(name)}</button>`:`<button class="btn dangerb" data-block="${esc(uid)}" data-bname="${esc(name)}">Block ${esc(name)}</button><p style="margin:0;color:var(--mut);font-size:14px">They won't be able to message you, and you won't see their items or wanted posts. They are not told.</p>`}<button class="btn ghost" data-rep="${cur?'message':'user'}" data-rid="${cur?cur.id:''}" data-ruid="${esc(uid)}" data-rsnap="${esc(cur?msgs.filter(m=>m.listing_id===cur.id&&m.buyer_id===curBuyer&&m.sender_id===uid).slice(-6).map(m=>m.body||'').join(' | ').slice(0,600):'')}">Report ${esc(name)}</button>${cur?`<button class="btn ghost" data-act="report">Report this listing</button>`:''}</div>`)}
 async function doBlock(uid,name){const {error}=await sb.from('blocks').insert({blocker_id:me.id,blocked_id:uid});if(error&&!String(error.message||'').includes('duplicate'))return toast('Could not block');blocked.add(uid);names[uid]=names[uid]||name;$('#dlg').hidden=true;render();renderWanted();toast(`${name} is blocked`)}
 async function doUnblock(uid){await sb.from('blocks').delete().eq('blocker_id',me.id).eq('blocked_id',uid);blocked.delete(uid);render();renderWanted();toast('Unblocked');if(!$('#dlg').hidden&&$('#blockList'))openProfile()}
 
 // ===== Seller page =====
 async function openSeller(uid){
- let p=null;try{const r=await sb.from('profiles').select('id,name,town,postcode_district,created_at').eq('id',uid).maybeSingle();p=r.data}catch(e){}
+ let p=null;try{const r=await sb.from('profiles').select('id,name,town,postcode_district,created_at,avatar_url').eq('id',uid).maybeSingle();p=r.data}catch(e){}
  const it0=items.find(i=>i.seller_id===uid);p=p||{name:it0?.seller?.name||'Seller',town:it0?.seller?.town,postcode_district:it0?.seller?.postcode_district};
  const theirs=items.filter(i=>i.seller_id===uid&&!i.sold),soldN=items.filter(i=>i.seller_id===uid&&i.sold).length,s=rating(uid);
  const rv=reviews.filter(v=>v.reviewee_id===uid).slice(0,10);
  sheet(`<div class="sb" style="padding-top:26px">
-  <div class="sp-head"><div class="av big" style="background:${colOf(uid)}">${esc((p.name||'?')[0])}</div><div style="flex:1;min-width:0"><h2>${esc(p.name)}</h2><span class="vb">✓ Local · ${esc(p.postcode_district||'')}${p.town?', '+esc(p.town):''}</span>${p.created_at?`<small>On GY Hub since ${new Date(p.created_at).toLocaleDateString('en-GB',{month:'long',year:'numeric'})}</small>`:''}</div>${closeBtn}</div>
+  <div class="sp-head"><div class="av big" style="background:${colOf(uid)}">${safeUrl(p.avatar_url)?`<img src="${safeUrl(p.avatar_url)}" alt="">`:esc((p.name||'?')[0])}</div><div style="flex:1;min-width:0"><h2>${esc(p.name)}</h2><span class="vb">✓ Local · ${esc(p.postcode_district||'')}${p.town?', '+esc(p.town):''}</span>${p.created_at?`<small>On GY Hub since ${new Date(p.created_at).toLocaleDateString('en-GB',{month:'long',year:'numeric'})}</small>`:''}</div>${closeBtn}</div>
   <div class="facts"><div><small>Rating</small><b>${s?'★ '+s.avg.toFixed(1):'New'}</b></div><div><small>Reviews</small><b>${s?s.n:0}</b></div><div><small>Sold</small><b>${soldN}</b></div></div>
   <span class="lbl">For sale (${theirs.length})</span>
   <div class="grid sp-grid">${theirs.length?theirs.map(card).join(''):'<div class="empty">Nothing for sale right now.</div>'}</div>
+  ${repBtn('user',null,uid,'',`Report ${esc(p.name)}`)}
   ${me&&uid!==me.id?`<button class="report" data-more="${esc(uid)}" data-mname="${esc(p.name)}">${blocked.has(uid)?'Unblock':'Block'} ${esc(p.name)}</button>`:''}
   <span class="lbl">Reviews</span>
   <div class="rlist">${rv.length?rv.map(v=>`<div class="rv"><span class="st">${'★'.repeat(v.stars)}<i>${'★'.repeat(5-v.stars)}</i></span><small>${esc(names[v.reviewer_id]||'Neighbour')} · ${hhmm(v.created_at)}</small>${v.comment?`<p>${esc(v.comment)}</p>`:''}</div>`).join(''):'<div class="empty" style="margin:0">No reviews yet. Reviews appear after a completed sale.</div>'}</div>
@@ -1129,7 +1178,8 @@ async function openSeller(uid){
 // ===== Services =====
 const SCATS=['Plumbing','Electrical','Cleaning','Hair & beauty','Gardening','Handyman','Car repair','Phone & computer repair','Tutoring','Personal trainer','Horse transport','Food & catering','Removals & storage','Other'];
 async function loadServices(){if(!sb)return;const {data}=await sb.from('services').select('*').order('created_at',{ascending:false}).limit(300);services=data||[];renderServices()}
-async function loadAdmin(){isAdmin=false;if(!me)return;const {data}=await sb.from('admins').select('user_id').eq('user_id',me.id).maybeSingle();isAdmin=!!data}
+let iAmSuspended=false;
+async function loadAdmin(){isAdmin=false;iAmSuspended=false;if(!me)return;try{const {data:su}=await sb.from('suspended').select('user_id').eq('user_id',me.id).maybeSingle();iAmSuspended=!!su}catch(e){}const {data}=await sb.from('admins').select('user_id').eq('user_id',me.id).maybeSingle();isAdmin=!!data}
 const live=s=>s.paid_until&&new Date(s.paid_until)>new Date()&&!s.paused;
 const payLink=s=>STRIPE_SERVICE_LINK?STRIPE_SERVICE_LINK+(STRIPE_SERVICE_LINK.includes('?')?'&':'?')+'client_reference_id='+s.id+(me?.email?'&prefilled_email='+encodeURIComponent(me.email):''):'';
 function svcCard(s){
@@ -1139,11 +1189,11 @@ function svcCard(s){
  const away=isAway(s.away_until);if(!mine&&live(s)&&sb)bumpOnce('s'+s.id,()=>sb.rpc('bump_service',{p_id:s.id,p_kind:'view'}));const ms=myStat('service',s.id);
  return `<div class="van svc"><div class="vtop"><span class="vic sic">${esc(s.category[0])}</span><span style="flex:1;min-width:0"><b>${esc(s.business_name)}</b><small class="scat">${esc(s.category)}</small></span>${s.price_note?`<span class="vprice sp">${esc(s.price_note)}</span>`:''}</div>
  ${sPics(s).length||s.video_url?`<div class="smedia">${vidTag(s.video_url)}${sPics(s).length?`<div class="wpics">${sPics(s).map((u,k)=>`<button type="button" data-spic="${s.id}" data-k="${k}" aria-label="Photo ${k+1}"><img src="${u}" alt="" loading="lazy"></button>`).join('')}</div>`:''}</div>`:''}
- ${st}${away?`<span class="sst wait">On holiday until ${dShort(s.away_until)}</span>`:''}<p>${esc(s.description)}</p>${mine?`<small class="ostat">${ICON_EYE} ${ms.views} views · ${ms.contacts} calls and messages</small>`:''}
+ ${st}${away?`<span class="sst wait">On holiday until ${dShort(s.away_until)}</span>`:''}<p>${esc(s.description)}</p>${mine?`<small class="ostat">${ICON_EYE} ${ms.views} views · ${ms.contacts} calls and messages${s.website?` · ${ms.web||0} website clicks`:''}</small>`:''}
  <div class="wmeta">${(s.areas||[]).map(a=>`<span>${esc(a)}</span>`).join('')}</div>
  ${mine?`${live(s)?'':(payLink(s)?`<a class="btn" href="${esc(payLink(s))}" target="_blank" rel="noopener">Pay £${SERVICE_PRICE}/month to go live</a>`:'<p class="sst wait" style="margin:0">Payments open soon. We\'ll get in touch to switch your ad on.</p>')}
   <div class="acts"><button class="btn ghost" data-svcedit="${s.id}">Edit</button><button class="btn ghost" data-svcaway="${s.id}">${away?'Holiday ✓':'Holiday'}</button><button class="btn ghost" data-svcpause="${s.id}">${s.paused?'Show again':'Pause'}</button></div>`
- :`<div class="vacts">${mob?`<a class="btn wa" data-svcc="${s.id}" href="${wa}" target="_blank" rel="noopener">WhatsApp</a>`:''}<a class="btn ghost" data-svcc="${s.id}" href="tel:${esc(s.phone)}" aria-label="Call ${esc(s.phone)}">Call</a>${s.website?`<a class="btn ghost" data-svcc="${s.id}" href="${esc(s.website)}" target="_blank" rel="noopener">Website</a>`:''}</div>`}
+ :`<div class="vacts">${mob?`<a class="btn wa" data-svcc="${s.id}" href="${wa}" target="_blank" rel="noopener">WhatsApp</a>`:''}<a class="btn ghost" data-svcc="${s.id}" href="tel:${esc(s.phone)}" aria-label="Call ${esc(s.phone)}">Call</a>${s.website?`<a class="btn ghost" data-svcweb="${s.id}" href="${esc(s.website)}" target="_blank" rel="noopener">Website</a>`:''}</div>${repBtn('service',s.id,s.user_id,[s.business_name,s.description].filter(Boolean).join(' — '),'Report this ad')}`}
  </div>`;
 }
 function renderServices(){
@@ -1205,10 +1255,22 @@ async function uploadSvcMedia(id,btn){
  const vid=await uploadVid('s',btn);
  const {error}=await sb.rpc('set_service_media',{p_id:+id,p_photos:ph.length?ph:null,p_video:vid});if(error)throw error;
 }
+let admTab='reports',reportsA=[],suspendedA=[];
+async function loadReports(){if(!isAdmin)return;const [a,b]=await Promise.all([sb.from('reports').select('*').order('created_at',{ascending:false}).limit(200),sb.from('suspended').select('*')]);reportsA=(a.data||[]).map(r=>({...r,status:r.status||'open'}));suspendedA=b.data||[];await loadNames([...reportsA.map(r=>r.target_user),...reportsA.map(r=>r.reporter_id),...suspendedA.map(x=>x.user_id)].filter(Boolean))}
 function openAdmin(){
- const pend=services.filter(s=>!live(s));
- pickSheet('Admin: service ads',`<p style="margin:0;color:var(--mut)">Ads switch on by themselves when Stripe confirms payment. Use this if someone paid another way, or to switch one off.</p><div class="alist">${services.map(s=>`<div class="arow"><span class="aopen"><b>${esc(s.business_name)}</b><small>${esc(s.category)} · ${live(s)?'Live until '+new Date(s.paid_until).toLocaleDateString('en-GB'):'Not live'}</small></span><button class="adel" data-adm1="${s.id}">+1 month</button>${live(s)?`<button class="adel" data-admoff="${s.id}">Off</button>`:''}</div>`).join('')||'<div class="empty" style="margin:0">No ads yet.</div>'}</div>`);
+ const open=reportsA.filter(r=>r.status==='open'),KIND={listing:'Listing',user:'Person',message:'Messages',wanted:'Wanted post',van:'Van ad',service:'Service ad'};
+ const tabs=`<div class="seg admseg"><button type="button" data-admtab="reports" aria-pressed="${admTab==='reports'}">Reports${open.length?` (${open.length})`:''}</button><button type="button" data-admtab="ads" aria-pressed="${admTab==='ads'}">Service ads</button></div>`;
+ const rrow=r=>{const sus=suspendedA.some(x=>x.user_id===r.target_user);return `<div class="rep ${r.status}"><div class="rtop"><span class="wtag">${KIND[r.kind]||r.kind}</span><small>${ago(r.created_at)}${r.status!=='open'?' · '+r.status:''}</small></div>
+  <b>${esc(r.reason)}</b>${r.snapshot?`<p class="rsnap">${esc(r.snapshot)}</p>`:''}
+  <small>About: ${esc(names[r.target_user]||'unknown')}${sus?' (suspended)':''} · From: ${esc(names[r.reporter_id]||'someone')}</small>
+  ${r.status==='open'?`<div class="racts">${r.kind==='listing'&&items.some(i=>i.id==r.target_id)?`<button class="adel" data-admview="${r.target_id}">View</button>`:''}${['listing','wanted','van','service'].includes(r.kind)&&r.target_id?`<button class="adel" data-admrm="${r.id}">Remove ${KIND[r.kind].toLowerCase()}</button>`:''}${r.target_user&&!sus?`<button class="adel" data-admsus="${r.id}">Suspend person</button>`:''}<button class="adel" data-admdone="${r.id}">Done</button><button class="adel" data-admdis="${r.id}">Dismiss</button></div>`:''}</div>`};
+ const reps=`${open.length?'':'<div class="empty" style="margin:0">No open reports. Nice.</div>'}<div class="alist">${reportsA.slice(0,60).map(rrow).join('')}</div>
+  ${suspendedA.length?`<span class="lbl">Suspended people</span><div class="alist">${suspendedA.map(x=>`<div class="arow"><span class="aopen"><b>${esc(names[x.user_id]||'Someone')}</b><small>${esc(x.reason||'')}</small></span><button class="adel" data-admunsus="${esc(x.user_id)}">Lift</button></div>`).join('')}</div>`:''}
+  <p style="margin:0;color:var(--mut);font-size:13px">Aim to act on every report within 48 hours. Suspended people can still sign in and read, but cannot post, message, review or report.</p>`;
+ const ads=`<p style="margin:0;color:var(--mut)">Ads switch on by themselves when Stripe confirms payment. Use this if someone paid another way, or to switch one off.</p><div class="alist">${services.map(s=>`<div class="arow"><span class="aopen"><b>${esc(s.business_name)}</b><small>${esc(s.category)} · ${live(s)?'Live until '+new Date(s.paid_until).toLocaleDateString('en-GB'):'Not live'}</small></span><button class="adel" data-adm1="${s.id}">+1 month</button>${live(s)?`<button class="adel" data-admoff="${s.id}">Off</button>`:''}</div>`).join('')||'<div class="empty" style="margin:0">No ads yet.</div>'}</div>`;
+ pickSheet('Admin',tabs+(admTab==='reports'?reps:ads));
 }
+async function admSet(id,status){const {error}=await sb.from('reports').update({status,handled_at:new Date().toISOString()}).eq('id',id);if(error)return toast('Could not update: '+error.message);await loadReports();openAdmin()}
 
 // ===== Man & van =====
 let vanItem=null;
@@ -1227,7 +1289,7 @@ function vanCard(v){
  ${vPics(v).length?`<button type="button" class="vcover" data-vpic="${v.id}" data-k="0" aria-label="Van photos"><img src="${vPics(v)[0]}" alt="Photo of the van" loading="lazy"></button>${vPics(v).length>1?`<div class="wpics" style="margin:0">${vPics(v).slice(1).map((u,k)=>`<button type="button" data-vpic="${v.id}" data-k="${k+1}" aria-label="Photo ${k+2}"><img src="${u}" alt="" loading="lazy"></button>`).join('')}</div>`:''}`:''}
  ${vidTag(v.video_url)}
  ${v.note?`<p>${esc(v.note)}</p>`:''}
- ${mine?`<button class="btn dark" data-v="msgs">Your jobs (${jobs.filter(j=>j.van_id===v.id&&['requested','quoted'].includes(j.status)).length} open)</button><div class="acts"><button class="btn ghost" data-act="vanform">Edit</button><button class="btn ghost" data-vanactive="${v.id}">${v.active?'Pause listing':'Show again'}</button></div>`:`<button class="btn" data-quote="${v.id}">Request a quote</button><div class="vacts"><a class="btn wa" href="${wa}" target="_blank" rel="noopener">WhatsApp</a><a class="btn ghost" href="tel:${esc(v.phone)}" aria-label="Call ${esc(v.phone)}">Call</a></div>${r?`<button class="report" data-vanrevs="${v.id}">See ${r.n} review${r.n>1?'s':''}</button>`:''}<small class="vnote">Only customers who book through GY Hub can leave a review.</small>`}
+ ${mine?`<button class="btn dark" data-v="msgs">Your jobs (${jobs.filter(j=>j.van_id===v.id&&['requested','quoted'].includes(j.status)).length} open)</button><div class="acts"><button class="btn ghost" data-act="vanform">Edit</button><button class="btn ghost" data-vanactive="${v.id}">${v.active?'Pause listing':'Show again'}</button></div>`:`<button class="btn" data-quote="${v.id}">Request a quote</button>${repBtn('van',v.id,v.user_id,[v.business_name||'',v.note].filter(Boolean).join(' — '),'Report this ad')}<div class="vacts"><a class="btn wa" href="${wa}" target="_blank" rel="noopener">WhatsApp</a><a class="btn ghost" href="tel:${esc(v.phone)}" aria-label="Call ${esc(v.phone)}">Call</a></div>${r?`<button class="report" data-vanrevs="${v.id}">See ${r.n} review${r.n>1?'s':''}</button>`:''}<small class="vnote">Only customers who book through GY Hub can leave a review.</small>`}
  </div>`;
 }
 function renderVans(){
@@ -1315,7 +1377,7 @@ function drawWDrafts(){const el=$('#wPhotos');if(!el)return;el.innerHTML=wDrafts
 function renderWanted(){
  const el=document.getElementById('wantList');if(!el)return;
  const list=wanted.filter(w=>!w.done&&!blocked.has(w.user_id));
- el.innerHTML=list.length?list.map(w=>{const mine=me&&w.user_id===me.id;return `<div class="want"><div class="wtop"><span class="wtag">Wanted</span><small>${ago(w.created_at)}</small></div><b>${esc(w.title)}</b><div class="wmeta">${w.max_price!=null?`<span>Up to £${Number(w.max_price)}</span>`:''}${w.category?`<span>${esc(cat(w.category).n)}</span>`:''}<span>${esc(names[w.user_id]||'Neighbour')}</span></div>${w.note?`<p>${esc(w.note)}</p>`:''}${vidTag(w.video_url)}${wPics(w).length?`<div class="wpics">${wPics(w).map((u,k)=>`<button type="button" data-wpic="${w.id}" data-k="${k}" aria-label="Photo ${k+1}"><img src="${u}" alt="" loading="lazy"></button>`).join('')}</div>`:''}${mine?`<small class="wexp">Ends in ${Math.max(1,Math.ceil((new Date(w.created_at).getTime()+14*864e5-Date.now())/864e5))} days${wMatches(w).length?` · <b>${wMatches(w).length} possible match${wMatches(w).length>1?'es':''}</b>`:''}</small><button class="btn ghost" data-wantdone="${w.id}">I found one</button>`:`<button class="btn" data-havewant="${w.id}">I have one</button>`}</div>`}).join(''):'<div class="empty">No wanted posts yet. Looking for something? Post it and neighbours who have one can sell it to you.</div>';
+ el.innerHTML=list.length?list.map(w=>{const mine=me&&w.user_id===me.id;return `<div class="want"><div class="wtop"><span class="wtag">Wanted</span><small>${ago(w.created_at)}</small></div><b>${esc(w.title)}</b><div class="wmeta">${w.max_price!=null?`<span>Up to £${Number(w.max_price)}</span>`:''}${w.category?`<span>${esc(cat(w.category).n)}</span>`:''}<span>${esc(names[w.user_id]||'Neighbour')}</span></div>${w.note?`<p>${esc(w.note)}</p>`:''}${vidTag(w.video_url)}${wPics(w).length?`<div class="wpics">${wPics(w).map((u,k)=>`<button type="button" data-wpic="${w.id}" data-k="${k}" aria-label="Photo ${k+1}"><img src="${u}" alt="" loading="lazy"></button>`).join('')}</div>`:''}${mine?`<small class="wexp">Ends in ${Math.max(1,Math.ceil((new Date(w.created_at).getTime()+14*864e5-Date.now())/864e5))} days${wMatches(w).length?` · <b>${wMatches(w).length} possible match${wMatches(w).length>1?'es':''}</b>`:''}</small><button class="btn ghost" data-wantdone="${w.id}">I found one</button>`:`<button class="btn" data-havewant="${w.id}">I have one</button>${repBtn('wanted',w.id,w.user_id,[w.title,w.note].filter(Boolean).join(' — '),'Report this post')}`}</div>`}).join(''):'<div class="empty">No wanted posts yet. Looking for something? Post it and neighbours who have one can sell it to you.</div>';
 }
 function openWantForm(){
  if(!needAccount())return;
@@ -1338,15 +1400,16 @@ const myWanted=()=>me?wanted.filter(w=>w.user_id===me.id&&!w.done):[];
 const wMatches=(w,fresh=false)=>{const ws=words(w.title);if(!ws.length)return[];const since=fresh?Math.max(new Date(w.created_at).getTime(),new Date(seenW[w.id]||0).getTime()):new Date(w.created_at).getTime();return items.filter(i=>!i.sold&&(!me||i.seller_id!==me.id)&&!blocked.has(i.seller_id)&&new Date(i.created_at).getTime()>since&&(!w.category||i.category===w.category)&&(w.max_price==null||i.price<=w.max_price)&&ws.some(x=>words(i.title+' '+(i.description||'')).includes(x)))};
 function openWantMatches(id){const w=wanted.find(x=>x.id==id);if(!w)return;seenW[w.id]=new Date().toISOString();keepSeenW();lastAlert=-1;renderBell();const m=wMatches(w);pickSheet('Matches',`<p style="margin:0">Items that look like your wanted post <b>${esc(w.title)}</b>.</p><div class="grid sp-grid">${m.length?m.map(card).join(''):'<div class="empty">No matches yet. We\'ll show them under the bell.</div>'}</div>`)}
 function renderBell(){
- const n=searches.reduce((a,s)=>a+items.filter(i=>sMatch(s,i)&&!blocked.has(i.seller_id)).length,0)+myWanted().reduce((a,w)=>a+wMatches(w,true).length,0);
+ const n=searches.reduce((a,s)=>a+items.filter(i=>sMatch(s,i)&&!blocked.has(i.seller_id)).length,0)+myWanted().reduce((a,w)=>a+wMatches(w,true).length,0)+priceDrops().length;
  const d=document.getElementById('bellDot');if(!d)return;d.hidden=!n;d.textContent=n>9?'9+':n;
- if(bellReady&&lastAlert>=0&&n>lastAlert)toast('New item matching your alert');lastAlert=n;
+ if(bellReady&&lastAlert>=0&&n>lastAlert)toast(priceDrops().length?'A price dropped on something you liked':'New item matching your alert');lastAlert=n;
 }
 async function loadSearches(){if(!me){searches=[];renderBell();return}const {data}=await sb.from('saved_searches').select('*').order('created_at',{ascending:false});searches=data||[];lastAlert=-1;render()}
 function openAlerts(){
  if(!needAccount())return;
+ const pd=priceDrops(),psec=pd.length?`<span class="lbl">Price drops</span><div class="alist">${pd.map(i=>`<div class="arow"><button class="aopen" data-open="${i.id}"><b>${esc(i.title)}</b><small>Now ${price(i.price)}, was ${price(likePrice[i.id])}</small><span class="acount pdrop">↓</span></button></div>`).join('')}</div>`:'';
  const mw=myWanted(),wsec=mw.length?`<span class="lbl" style="margin-top:6px">Your wanted posts</span><div class="alist">${mw.map(w=>{const n=wMatches(w,true).length,t=wMatches(w).length;return `<div class="arow"><button class="aopen" data-wmatch="${w.id}"><b>${esc(w.title)}</b><small>${t?`${t} possible match${t>1?'es':''}`:'No matches yet'}</small>${n?`<span class="acount">${n}</span>`:''}</button></div>`}).join('')}</div>`:'';
- pickSheet('Search alerts',(searches.length?`<p style="margin:0;color:var(--mut)">We'll show you new items that match these searches.</p><div class="alist">${searches.map(s=>{const n=items.filter(i=>sMatch(s,i)).length;return `<div class="arow"><button class="aopen" data-alert="${s.id}"><b>${sLabel(s)}</b><small>${n?`${n} new item${n>1?'s':''}`:'Nothing new yet'}</small>${n?`<span class="acount">${n}</span>`:''}</button><button class="adel" data-delalert="${s.id}" aria-label="Delete alert">✕</button></div>`}).join('')}</div>`:`<div class="empty" style="margin:0">No alerts yet. Search for something, or pick a category or area, then tap <b>Alert me</b>. When a matching item is listed, you'll see it here.</div>`)+wsec);
+ pickSheet('Alerts',psec+(searches.length?`<p style="margin:0;color:var(--mut)">We'll show you new items that match these searches.</p><div class="alist">${searches.map(s=>{const n=items.filter(i=>sMatch(s,i)).length;return `<div class="arow"><button class="aopen" data-alert="${s.id}"><b>${sLabel(s)}</b><small>${n?`${n} new item${n>1?'s':''}`:'Nothing new yet'}</small>${n?`<span class="acount">${n}</span>`:''}</button><button class="adel" data-delalert="${s.id}" aria-label="Delete alert">✕</button></div>`}).join('')}</div>`:`<div class="empty" style="margin:0">No alerts yet. Search for something, or pick a category or area, then tap <b>Alert me</b>. When a matching item is listed, you'll see it here.</div>`)+wsec);
 }
 function openSaveSearch(){
  if(!needAccount())return;
@@ -1386,7 +1449,7 @@ document.addEventListener('click',async e=>{
  if(b.dataset.town){F.town=b.dataset.town;render()}
  if(b.dataset.sort){sort=b.dataset.sort;render()}
  if(b.dataset.cond){cond=b.dataset.cond;render()}
- if(b.dataset.like){if(!needAccount())return;const n=+b.dataset.like;const on=myLikes.has(n);const {error}=on?await sb.from('listing_likes').delete().eq('listing_id',n).eq('user_id',me.id):await sb.from('listing_likes').insert({listing_id:n,user_id:me.id});if(error)return toast('Could not save your like');if(on){myLikes.delete(n);likeCount.set(n,Math.max(0,likeN(n)-1))}else{myLikes.add(n);likeCount.set(n,likeN(n)+1)}const it=items.find(x=>x.id===n);if(it)b.outerHTML=likeBtn(it,false);return}
+ if(b.dataset.like){if(!needAccount())return;const n=+b.dataset.like;const on=myLikes.has(n);const {error}=on?await sb.from('listing_likes').delete().eq('listing_id',n).eq('user_id',me.id):await sb.from('listing_likes').insert({listing_id:n,user_id:me.id});if(error)return toast('Could not save your like');if(on){myLikes.delete(n);likeCount.set(n,Math.max(0,likeN(n)-1));delete likePrice[n]}else{myLikes.add(n);likeCount.set(n,likeN(n)+1);const it0=items.find(x=>x.id===n);if(it0)likePrice[n]=Number(it0.price)}keepLikePrice();renderBell();const it=items.find(x=>x.id===n);if(it)b.outerHTML=likeBtn(it,false);return}
  if(b.dataset.save){const n=+b.dataset.save;saved.has(n)?saved.delete(n):saved.add(n);keepSaved();render();if(b.closest('.sheet'))b.textContent=saved.has(n)?'Saved ♥':'Save';toast(saved.has(n)?'Saved to My items':'Removed from saved')}
  if(b.dataset.open)openItem(items.find(i=>i.id==b.dataset.open));
  if(b.dataset.thread){const [l,u]=b.dataset.thread.split(':');const it=items.find(i=>i.id==l);if(it)openChat(it,u)}
@@ -1406,7 +1469,7 @@ document.addEventListener('click',async e=>{
  if(b.dataset.svcback){return setSvcAway(b.dataset.svcback,null)}
  if(b.dataset.svcaway){const s=services.find(x=>x.id==b.dataset.svcaway);if(s)openSvcAway(s)}
  if(b.dataset.svcpause){const s=services.find(x=>x.id==b.dataset.svcpause);if(s){const {error}=await sb.from('services').update({paused:!s.paused}).eq('id',s.id);if(!error){s.paused=!s.paused;renderServices()}}}
- if(b.dataset.act==='admin'){await loadServices();openAdmin()}
+ if(b.dataset.act==='admin'){await Promise.all([loadServices(),loadReports()]);openAdmin()}
  if(b.dataset.adm1){const s=services.find(x=>x.id==b.dataset.adm1);const base=s&&live(s)?new Date(s.paid_until).getTime():Date.now();const {error}=await sb.from('services').update({paid_until:new Date(base+31*864e5).toISOString()}).eq('id',b.dataset.adm1);if(error)return toast('Could not update');await loadServices();openAdmin();toast('Ad is live for another month')}
  if(b.dataset.admoff){const {error}=await sb.from('services').update({paid_until:new Date().toISOString()}).eq('id',b.dataset.admoff);if(error)return toast('Could not update');await loadServices();openAdmin()}
  if(b.dataset.quote)openQuote(b.dataset.quote);
@@ -1418,6 +1481,19 @@ document.addEventListener('click',async e=>{
  if(b.dataset.vstar){vanStars=+b.dataset.vstar;document.querySelectorAll('[data-vstar]').forEach(s=>s.classList.toggle('on',+s.dataset.vstar<=vanStars));$('#vRevBtn').disabled=false}
  if(b.dataset.vanactive){const v=vans.find(x=>x.id==b.dataset.vanactive);if(v){const {error}=await sb.from('vans').update({active:!v.active}).eq('id',v.id);if(!error){v.active=!v.active;renderVans();toast(v.active?'Your van is showing again':'Your van is paused')}}}
  if(b.dataset.act==='vandel'){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Tap again to remove';return}const v=vans.find(x=>x.user_id===me.id);if(v){await sb.from('vans').delete().eq('id',v.id);vans=vans.filter(x=>x!==v);$('#dlg').hidden=true;renderVans();toast('Your van is removed')}}
+ if(b.dataset.rep){openReport(b.dataset.rep,b.dataset.rid||null,b.dataset.ruid||null,b.dataset.rsnap||'');return}
+ if(b.dataset.repwhy){const t=$('#repWhy');if(t){t.value=b.dataset.repwhy+(t.value?'. '+t.value:'. ');t.focus()}return}
+ if(b.dataset.admtab){admTab=b.dataset.admtab;openAdmin();return}
+ if(b.dataset.admdone){return admSet(+b.dataset.admdone,'done')}
+ if(b.dataset.admdis){return admSet(+b.dataset.admdis,'dismissed')}
+ if(b.dataset.admview){const it=items.find(i=>i.id==b.dataset.admview);if(it)openItem(it);return}
+ if(b.dataset.admrm){const r=reportsA.find(x=>x.id==b.dataset.admrm);if(!r)return;if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Tap again to remove';return}
+  const tbl={listing:'listings',wanted:'wanted',van:'vans',service:'services'}[r.kind];const {error}=await sb.from(tbl).delete().eq('id',r.target_id);if(error)return toast('Could not remove: '+error.message);
+  await sb.from('reports').update({status:'done',handled_at:new Date().toISOString()}).eq('id',r.id);toast('Removed');await Promise.all([loadReports(),loadListings(),loadServices()]);openAdmin();return}
+ if(b.dataset.admsus){const r=reportsA.find(x=>x.id==b.dataset.admsus);if(!r)return;if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Tap again to suspend';return}
+  const {error}=await sb.from('suspended').insert({user_id:r.target_user,reason:r.reason.slice(0,300)});if(error&&!String(error.message).includes('duplicate'))return toast('Could not suspend: '+error.message);
+  await sb.from('reports').update({status:'done',handled_at:new Date().toISOString()}).eq('id',r.id);toast('Suspended');await loadReports();openAdmin();return}
+ if(b.dataset.admunsus){const {error}=await sb.from('suspended').delete().eq('user_id',b.dataset.admunsus);if(error)return toast('Could not lift: '+error.message);toast('Suspension lifted');await loadReports();openAdmin();return}
  if(b.dataset.more)openMore(b.dataset.more,b.dataset.mname||'this person');
  if(b.dataset.block)doBlock(b.dataset.block,b.dataset.bname||'They');
  if(b.dataset.unblock)doUnblock(b.dataset.unblock);
@@ -1439,12 +1515,13 @@ document.addEventListener('click',async e=>{
  if(a==='signin')openSignIn();
  if(a==='profile')openProfile();
  if(a==='signout'){await sb.auth.signOut();$('#dlg').hidden=true;toast('Signed out')}
+ if(a==='reduce'){openReduce(cur);return}
  if(a==='reserve'){const {error}=await sb.from('listings').update({reserved:!cur.reserved}).eq('id',cur.id);if(error)return toast('Could not update');cur.reserved=!cur.reserved;render();openItem(cur)}
  if(a==='sold'){const {error}=await sb.from('listings').update({sold:!cur.sold}).eq('id',cur.id);if(error)return toast('Could not update');cur.sold=!cur.sold;render();openItem(cur)}
  if(a==='del'){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Tap again to delete';return}const {error}=await sb.from('listings').delete().eq('id',cur.id);if(error)return toast('Could not delete');items=items.filter(i=>i!==cur);$('#dlg').hidden=true;render();toast('Listing deleted')}
- if(a==='report'){sheet(`<form class="sb" id="repForm" style="padding-top:22px"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h2>Report listing</h2>${closeBtn}</div><label><span class="lbl">What's wrong?</span><textarea id="repWhy" required maxlength="300" placeholder="e.g. Looks like a scam, asked me to pay by bank transfer first"></textarea></label><button class="btn">Send report</button></form>`)}
+ if(a==='report'&&cur){openReport('listing',cur.id,cur.seller_id,[cur.title,cur.description].filter(Boolean).join(' — '))}
 });
-document.addEventListener('click',e=>{const a=e.target.closest('[data-svcc]');if(a&&sb)sb.rpc('bump_service',{p_id:+a.dataset.svcc,p_kind:'contact'}).then(()=>{},()=>{})});
+document.addEventListener('click',e=>{const a=e.target.closest('[data-svcc]');if(a&&sb)sb.rpc('bump_service',{p_id:+a.dataset.svcc,p_kind:'contact'}).then(()=>{},()=>{});const w=e.target.closest('[data-svcweb]');if(w&&sb)sb.rpc('bump_service',{p_id:+w.dataset.svcweb,p_kind:'web'}).then(()=>{},()=>{})});
 document.addEventListener('change',e=>{if(e.target.id==='pAway'){$('#pAwayRow').hidden=!e.target.checked;if(e.target.checked&&!$('#pAwayD').value){const d=new Date(Date.now()+7*864e5);$('#pAwayD').value=d.toISOString().slice(0,10)}}});
 document.addEventListener('submit',async e=>{
  const f=e.target;e.preventDefault();
@@ -1479,16 +1556,30 @@ document.addEventListener('submit',async e=>{
  if(f.id==='chatForm'){const v=$('#chatIn').value;$('#chatIn').value='';sendMsg(v)}
  if(f.id==='offerForm'){const amt=Math.round(+$('#offerIn').value);if(!(amt>0&&amt<=100000))return toast('Enter an amount in pounds');$('#offerForm').hidden=true;$('#offerIn').value='';sendMsg(`Offered £${amt}`,'offer',amt)}
  if(f.id==='rateForm'){if(!stars)return;const uid=f.dataset.uid;const {error}=await sb.from('reviews').insert({listing_id:cur.id,reviewer_id:me.id,reviewee_id:uid,stars,comment:$('#rateTxt').value.trim()||null});if(error)return toast('Could not post the review');await loadReviews();openChat(cur,cur.seller_id===me.id?curBuyer:null);toast('Thanks for your review')}
- if(f.id==='signForm'){const {error}=await sb.auth.signInWithOtp({email:$('#email').value.trim(),options:{emailRedirectTo:location.origin+location.pathname}});$('#signMsg').textContent=error?'Something went wrong. Check the email and try again.':'Check your email and tap the link to sign in.'}
+ if(f.id==='signForm'){const em=$('#email').value.trim(),pw=$('#pw').value;const msg=$('#signMsg');
+  if(!pw){const {error}=await sb.auth.signInWithOtp({email:em,options:{emailRedirectTo:location.origin+location.pathname}});msg.textContent=error?'Something went wrong. Check the email and try again.':'Check your email and tap the link to sign in.';return}
+  if(pw.length<6){msg.textContent='Your password needs at least 6 letters.';return}
+  msg.textContent='One moment…';
+  const {error}=await sb.auth.signInWithPassword({email:em,password:pw});
+  if(!error){$('#dlg').hidden=true;return}
+  const up=await sb.auth.signUp({email:em,password:pw,options:{emailRedirectTo:location.origin+location.pathname}});
+  if(up.error){msg.textContent=/registered|exists/i.test(up.error.message)?'That password does not match this email. Try again, or use the email link above.':up.error.message;return}
+  if(up.data&&up.data.session){$('#dlg').hidden=true;return}
+  msg.textContent='If you are new, check your email to confirm your account. If you already have an account, that password was wrong — try again, or use the email link above.';return}
  if(f.id==='profForm'){
   const m=$('#pc').value.toUpperCase().trim().match(/^DN\s?(\d{2})(\s|$|\d)/);const d=m?+m[1]:0;
   if(!(d>=31&&d<=41)){$('#pcMsg').textContent="That postcode isn't in Grimsby, Cleethorpes or Immingham.";$('#pcMsg').style.color='var(--or)';return}
   const aw=$('#pAway').checked?$('#pAwayD').value:'';if($('#pAway').checked&&!aw){$('#pcMsg').textContent='Choose the date you are back.';return}
-  const row={id:me.id,name:$('#pName').value.trim(),postcode_district:'DN'+d,town:d===35||d===36?'Cleethorpes':d===40||d===41?'Immingham':'Grimsby',away_until:aw||null};
+  const mailEl=$('#pMail'),mailOn=mailEl?mailEl.checked:true;
+  const row={...((mailEl&&(!mailOn||'email_notify' in (profile||{})))?{email_notify:mailOn}:{}),id:me.id,name:$('#pName').value.trim(),postcode_district:'DN'+d,town:d===35||d===36?'Cleethorpes':d===40||d===41?'Immingham':'Grimsby',away_until:aw||null};
   const {error}=await sb.from('profiles').upsert(row);if(error){$('#pcMsg').textContent='Could not save. Try again.';return}
   profile={...(profile||{}),...row};$('#dlg').hidden=true;render();toast(aw?'Holiday mode is on until '+dShort(aw):'Saved');loadListings();
  }
- if(f.id==='repForm'){const {error}=await sb.from('reports').insert({listing_id:cur.id,reporter_id:me.id,reason:$('#repWhy').value.trim()});$('#dlg').hidden=true;toast(error?'Could not send report':'Thanks. We will check it.')}
+ if(f.id==='repForm'&&repCtx){const c=repCtx;const row={kind:c.kind,reporter_id:me.id,reason:$('#repWhy').value.trim(),target_id:c.id,target_user:c.uid,snapshot:c.snap?c.snap.slice(0,600):null};if(c.kind==='listing'&&c.id)row.listing_id=c.id;const {error}=await sb.from('reports').insert(row);$('#dlg').hidden=true;toast(error?'Could not send report: '+(error.message||''):'Thanks. We will look at it within 48 hours.')}
+ if(f.id==='reduceForm'){const np=Math.round(+$('#redP').value);const it=items.find(x=>x.id==f.dataset.id);if(!it)return;if(!(np>=0)||np>=Number(it.price))return toast('Enter a price lower than '+price(it.price));
+  const {error}=await sb.rpc('reduce_price',{p_id:+f.dataset.id,p_new:np});if(error)return toast(error.message||'Could not update the price');
+  it.was_price=it.was_price!=null?it.was_price:Number(it.price);it.price=np;if(cur&&cur.id===it.id){cur.was_price=it.was_price;cur.price=np}
+  $('#dlg').hidden=true;render();if(cur&&cur.id===it.id)openItem(cur);toast('Price dropped to '+price(np));return}
  if(f.id==='sellForm'){
   if(!needAccount())return;
   let itemPc={};const pcv=$('#sPc').value.trim();
