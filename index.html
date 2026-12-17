@@ -181,6 +181,10 @@ nav .dot[hidden]{display:none}
 .banner[hidden]{display:none}
 .acct{border:0;background:rgba(255,255,255,.28);color:inherit;border-radius:30px;padding:4px 14px;min-height:36px;font-size:14px;font-weight:600}
 .loading{text-align:center;color:var(--mut);padding:30px;grid-column:1/-1}
+.sk .ph,.sk .bar{background:var(--soft);animation:skpulse 1.3s ease-in-out infinite}
+.sk .bar{height:12px;border-radius:7px;margin-top:9px}
+.sk .bar.p{width:45%;height:17px;margin-top:0}.sk .bar.t{width:88%}.sk .bar.s{width:60%}
+@keyframes skpulse{0%,100%{opacity:1}50%{opacity:.5}}
 #busMap{height:56vh;min-height:340px;border-radius:22px;border:1px solid var(--line);z-index:0;margin:10px 0 12px;overflow:hidden;box-shadow:0 10px 30px rgba(16,34,58,.12);background:var(--soft)}
 #busMap .leaflet-control-zoom{border:0;box-shadow:0 4px 14px rgba(16,34,58,.18);border-radius:14px;overflow:hidden}
 #busMap .leaflet-control-zoom a{width:40px;height:40px;line-height:40px;font-size:20px;color:#10223a;border:0}
@@ -565,7 +569,7 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
     <div class="newbar" id="hello"><span class="nb-ic"><svg width="42" height="42" viewBox="0 0 34 34" aria-hidden="true"><path d="M8 16l9-7 9 7v10H8z" fill="#4fb3e8"/><path d="M14 26v-6h6v6" fill="#ff7a1a"/></svg></span><span class="nb-t">Join GY Hub — your local marketplace and services.<small>Free · Local postcodes only</small></span><button data-act="signin">Join</button></div>
     <div class="activef" id="activeF"></div>
     <div class="mapbox" id="map" hidden></div>
-    <div class="grid" id="grid"><div class="loading">Loading listings…</div></div>
+    <div class="grid" id="grid"><article class="item sk"><div class="ph"></div><div class="meta"><div class="bar p"></div><div class="bar t"></div><div class="bar s"></div></div></article><article class="item sk"><div class="ph"></div><div class="meta"><div class="bar p"></div><div class="bar t"></div><div class="bar s"></div></div></article><article class="item sk"><div class="ph"></div><div class="meta"><div class="bar p"></div><div class="bar t"></div><div class="bar s"></div></div></article><article class="item sk"><div class="ph"></div><div class="meta"><div class="bar p"></div><div class="bar t"></div><div class="bar s"></div></div></article></div>
     <div class="legal foot"><button data-legal="privacy">Privacy Policy</button><button data-legal="terms">Terms of Use</button><span>GY Hub · Grimsby, Cleethorpes &amp; Immingham</span></div>
   </section>
 
@@ -712,7 +716,8 @@ let seen={};try{seen=JSON.parse(localStorage.getItem('seen')||'{}')}catch(e){}
 try{seenW=JSON.parse(localStorage.getItem('seenW')||'{}')}catch(e){}
 const keepSeenW=()=>{try{localStorage.setItem('seenW',JSON.stringify(seenW))}catch(e){}};
 const keepSeen=()=>{try{localStorage.setItem('seen',JSON.stringify(seen))}catch(e){}};
-let sb=null,me=null,profile=null,items=[],msgs=[],F={cat:'all',town:'all',q:''},sort='new',cond='Like new',view='home',cur=null,curBuyer=null,draftFile=null;
+let sb=null,me=null,profile=null,items=[],msgs=[],F={cat:'all',town:'all',q:''},sort='new',cond='Like new',view='home',cur=null,curBuyer=null,draftFile=null,listLoaded=false;
+const SKEL=`<article class="item sk"><div class="ph"></div><div class="meta"><div class="bar p"></div><div class="bar t"></div><div class="bar s"></div></div></article>`.repeat(6);
 let saved=new Set();
 async function loadSaved(){if(!me){saved=new Set();return}const {data}=await sb.from('saved_items').select('listing_id');saved=new Set((data||[]).map(r=>Number(r.listing_id)))}
 let tt;function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,3000)}
@@ -763,7 +768,7 @@ function render(){
  $('#activeF').innerHTML=[F.cat!=='all'?`<button data-cat="${F.cat}">${cat(F.cat).n} <i>✕</i></button>`:'',F.town!=='all'?`<button data-town="all">${esc(F.town)} <i>✕</i></button>`:'',F.q.trim()?`<button data-clearq="1">"${esc(F.q.trim())}" <i>✕</i></button>`:'',(F.cat!=='all'||F.town!=='all'||F.q.trim())&&mode!=='map'?`<button class="savesearch" data-act="savesearch">${'<svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M6 16V11a6 6 0 0 1 12 0v5l2 2H4z\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linejoin=\"round\"/><path d=\"M10 20a2 2 0 0 0 4 0\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\"/></svg>'} Alert me</button>`:''].join('');
  renderBell();
  document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.tab==='explore'&&mode!=='map'&&view==='home')||(b.dataset.tab==='local'&&mode==='map'&&view==='home')||(b.dataset.tab==='sell'&&view==='sell')||(b.dataset.tab==='wanted'&&view==='wanted')||(b.dataset.tab==='vans'&&view==='vans')||(b.dataset.tab==='services'&&view==='services')));
- $('#grid').innerHTML=list.length?list.map(card).join(''):`<div class="empty">${items.length?'Nothing matches. Try another category or town.':'No listings yet. Be the first: tap Sell below.'}</div>`;
+ $('#grid').innerHTML=!listLoaded?SKEL:list.length?list.map(card).join(''):`<div class="empty">${items.length?'Nothing matches. Try another category or town.':'No listings yet. Be the first: tap Sell below.'}</div>`;
  const my=items.filter(i=>me&&i.seller_id===me.id),sv=items.filter(i=>saved.has(i.id));
  $('#myGrid').innerHTML=!me?`<div class="empty">Sign in to see your listings.</div>`:my.length?my.map(card).join(''):`<div class="empty">You haven't posted anything yet.</div>`;
  $('#savedGrid').innerHTML=sv.length?sv.map(card).join(''):`<div class="empty">Tap the heart on any item to save it here.</div>`;
@@ -948,8 +953,8 @@ function openItem(i,buyer){
 // ===== Data =====
 async function loadListings(){
  const {data,error}=await sb.from('listings').select('*, seller:profiles!seller_id(name,town,postcode_district,away_until)').order('created_at',{ascending:false}).limit(500);
- if(error){console.error(error);$('#grid').innerHTML=`<div class="empty">Couldn't load listings. Check your connection and refresh.<br><small style="opacity:.6">${esc(error.message||'')}</small></div>`;return}
- items=data.map(i=>i.postcode_district?{...i,seller:{...(i.seller||{}),postcode_district:i.postcode_district,town:i.town||i.seller?.town}}:i);render();
+ if(error){console.error(error);listLoaded=true;$('#grid').innerHTML=`<div class="empty">Couldn't load listings. Check your connection and refresh.<br><small style="opacity:.6">${esc(error.message||'')}</small></div>`;return}
+ items=data.map(i=>i.postcode_district?{...i,seller:{...(i.seller||{}),postcode_district:i.postcode_district,town:i.town||i.seller?.town}}:i);listLoaded=true;render();
 }
 async function loadBlocks(){if(!me){blocked=new Set();return}const {data}=await sb.from('blocks').select('blocked_id');blocked=new Set((data||[]).map(b=>b.blocked_id));await loadNames([...blocked]);render()
 }
