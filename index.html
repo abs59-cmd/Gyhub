@@ -557,7 +557,7 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
       </div>
     </div>
     <div class="tabs" role="tablist">
-      <button data-tab="sell">Sell</button><button data-tab="explore" aria-pressed="true">Explore</button><button data-tab="wanted">Wanted</button><button data-tab="vans">Man &amp; van</button><button data-tab="services">Services</button><button data-tab="local">Local</button><button data-tab="cats">Categories</button><span class="vr"></span><button data-tab="area" class="pin" aria-label="Choose area"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 23s8-7 8-13.5a8 8 0 0 0-16 0C4 16 12 23 12 23z" fill="currentColor"/><circle cx="12" cy="9.5" r="3" fill="var(--card)"/></svg></button>
+      <button data-tab="sell">Sell</button><button data-tab="explore" aria-pressed="true">Explore</button><button data-tab="wanted">Wanted</button><button data-tab="services">Services</button><button data-tab="local">Local</button><button data-tab="cats">Categories</button><span class="vr"></span><button data-tab="area" class="pin" aria-label="Choose area"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 23s8-7 8-13.5a8 8 0 0 0-16 0C4 16 12 23 12 23z" fill="currentColor"/><circle cx="12" cy="9.5" r="3" fill="var(--card)"/></svg></button>
     </div>
     <label class="search" id="searchRow" hidden><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M13 13l5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><input id="q" type="search" placeholder="Search GY Hub" aria-label="Search"></label>
   </div>
@@ -613,13 +613,6 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
     <div class="list" id="wantList"><div class="loading">Loading…</div></div>
   </section>
 
-  <section class="view" id="v-vans" hidden>
-    <div class="head"><h2>Man &amp; van</h2><button class="btn" data-act="vanform" style="min-height:42px" id="vanFormBtn">List your van</button></div>
-    <p style="margin:-4px 0 12px;color:var(--mut)">Bought something big? Local drivers who can collect and deliver it. Contact them directly to agree a price.</p>
-    <div class="activef" id="vanTowns"></div>
-    <div class="list" id="vanList"><div class="loading">Loading…</div></div>
-    <p style="font-size:13px;color:var(--mut);margin-top:14px">Drivers are independent and not checked by GY Hub. Agree the price before the job, and check they have goods-in-transit insurance for valuable items.</p>
-  </section>
 
   <section class="view" id="v-services" hidden>
     <div class="head"><h2>Local services</h2><button class="btn" data-act="svcform" style="min-height:42px" id="svcFormBtn">Advertise</button></div>
@@ -629,6 +622,11 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
     <div class="list" id="svcList"><div class="loading">Loading…</div></div>
     <div class="adbox" id="svcAdBox"><b>Run a local business?</b><p>Advertise your service here for £10 a month. Cancel any time. One ad per business.</p><button class="btn" data-act="svcform">Advertise your service</button></div>
     <p style="font-size:13px;color:var(--mut);margin-top:12px">Ads are paid for by the business. GY Hub doesn't check qualifications or insurance, so ask before you book.</p>
+    <div class="head" style="margin-top:26px"><h2>Man &amp; van</h2><button class="btn" data-act="vanform" style="min-height:42px" id="vanFormBtn">List your van</button></div>
+    <p style="margin:-4px 0 12px;color:var(--mut)">Bought something big? Local drivers who can collect and deliver it. Contact them directly to agree a price.</p>
+    <div class="activef" id="vanTowns"></div>
+    <div class="list" id="vanList"><div class="loading">Loading…</div></div>
+    <p style="font-size:13px;color:var(--mut);margin-top:14px">Drivers are independent and not checked by GY Hub. Agree the price before the job, and check they have goods-in-transit insurance for valuable items. Listing your van is free.</p>
   </section>
 
   <section class="view" id="v-msgs" hidden>
@@ -795,7 +793,9 @@ function renderThreads(){
  $('#threads').innerHTML=!me?`<div class="empty">Sign in to message sellers.</div>`:jobRows()+(th.length?th.map(x=>{const i=items.find(i=>i.id===x.listing_id);if(!i)return'';const sell=i.seller_id===me.id;const other=sell?(names[x.buyer_id]||'A buyer'):i.seller?.name;const u=unread(x);return `<button class="thread${u?' unread':''}" data-thread="${x.listing_id}:${esc(x.buyer_id)}"><span class="mini" style="background:${cat(i.category).c}">${safeUrl(i.photo_url)?`<img src="${safeUrl(i.photo_url)}" alt="">`:art(i.category)}</span><span style="flex:1;min-width:0"><b>${esc(other)} · ${esc(i.title)}</b><small>${x.sender_id===me.id?'You: ':''}${esc(lastText(x))}</small></span><span class="tt">${hhmm(x.created_at)}${u?'<i></i>':''}</span></button>`}).join(''):`<div class="empty">When you message a seller, the chat shows up here.</div>`);
 }
 function go(v){
+ if(v==='vans')v='services';
  if((v==='sell'||v==='msgs')&&!needAccount())return;
+ if(v==='services'){renderServices();renderVans()}
  view=v;document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===v));document.querySelectorAll('.view').forEach(s=>s.hidden=s.id!=='v-'+v);window.scrollTo({top:v==='home'?0:document.querySelector('main').offsetTop-8});
  if(v==='bus')openBuses();
  render();
