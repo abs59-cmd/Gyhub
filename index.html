@@ -87,6 +87,7 @@ main{padding:18px 0 24px}
 .lbl{display:block;font-size:14px;color:var(--mut);font-weight:500;margin-bottom:4px}
 input,select,textarea{background:var(--soft);border:1.5px solid var(--line);border-radius:14px;padding:10px 14px;min-height:50px;font-size:16px;width:100%}
 textarea{min-height:96px;resize:vertical}
+textarea.titlearea{min-height:50px;height:50px;resize:none;overflow:hidden;line-height:1.35}
 .step{display:flex;gap:10px;align-items:center;font-weight:600}
 .step span{width:28px;height:28px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-size:14px;flex:none}
 .verify{border:1.5px solid var(--line);border-radius:18px;padding:14px;display:grid;gap:10px}
@@ -408,7 +409,17 @@ button.seller{width:100%;cursor:pointer;color:var(--ink);font:inherit}
 /* ===== Photos, share, seller, reserved, wanted ===== */
 .gal{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;aspect-ratio:1/1;max-height:62vh;background:#000}
 .gal::-webkit-scrollbar{display:none}
-.gal img{flex:0 0 100%;width:100%;height:100%;object-fit:cover;scroll-snap-align:center}
+.gal img{flex:0 0 100%;width:100%;height:100%;object-fit:cover;scroll-snap-align:center;cursor:zoom-in}
+#sheet .ph img{cursor:zoom-in}
+.zoom{position:fixed;inset:0;z-index:4000;background:rgba(0,0,0,.96);display:flex;flex-direction:column}
+.zrow{flex:1;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;min-height:0}
+.zrow::-webkit-scrollbar{display:none}
+.zcell{flex:0 0 100%;scroll-snap-align:center;display:flex;align-items:center;justify-content:center;padding:10px}
+.zcell img{max-width:100%;max-height:100%;object-fit:contain}
+.zx{position:absolute;top:14px;right:14px;z-index:2;width:44px;height:44px;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#fff;font-size:26px;line-height:1;cursor:pointer}
+.zdots{display:flex;gap:6px;justify-content:center;padding:14px}
+.zdots i{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.4)}
+.zdots i.on{background:#fff}
 .gdots{position:absolute;bottom:12px;left:0;right:0;display:flex;justify-content:center;gap:6px;pointer-events:none}
 .gdots i{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.5)}.gdots i.on{background:#fff}
 .rsvtag{position:absolute;top:16px;right:14px;background:#ff7a1a;color:#fff;font-weight:700;border-radius:8px;padding:5px 10px}
@@ -581,7 +592,7 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
       <div class="photos" id="photos"></div>
       <label class="photo"><span id="photoTxt">Tap to add photos (up to 12)</span><input type="file" id="photo" accept="image/*" multiple></label>
       <div id="sellVid"></div>
-      <label><span class="lbl">Title</span><input id="sTitle" required maxlength="60" placeholder="e.g. Grey 3-seater sofa"></label>
+      <label><span class="lbl">Title</span><textarea id="sTitle" class="titlearea" rows="1" required maxlength="60" placeholder="e.g. Grey 3-seater sofa"></textarea></label>
       <label><span class="lbl">Category</span><select id="sCat"></select></label>
       <div><span class="lbl">Condition</span><div class="seg" id="sCond"></div></div>
       <label><span class="lbl">Price (£), 0 for free</span><input id="sPrice" type="number" min="0" max="100000" step="1" value="20" required inputmode="numeric"></label>
@@ -622,11 +633,6 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
     <div class="list" id="svcList"><div class="loading">Loading…</div></div>
     <div class="adbox" id="svcAdBox"><b>Run a local business?</b><p>Advertise your service here for £10 a month. Cancel any time. One ad per business.</p><button class="btn" data-act="svcform">Advertise your service</button></div>
     <p style="font-size:13px;color:var(--mut);margin-top:12px">Ads are paid for by the business. GY Hub doesn't check qualifications or insurance, so ask before you book.</p>
-    <div class="head" style="margin-top:26px"><h2>Man &amp; van</h2><button class="btn" data-act="vanform" style="min-height:42px" id="vanFormBtn">List your van</button></div>
-    <p style="margin:-4px 0 12px;color:var(--mut)">Bought something big? Local drivers who can collect and deliver it. Contact them directly to agree a price.</p>
-    <div class="activef" id="vanTowns"></div>
-    <div class="list" id="vanList"><div class="loading">Loading…</div></div>
-    <p style="font-size:13px;color:var(--mut);margin-top:14px">Drivers are independent and not checked by GY Hub. Agree the price before the job, and check they have goods-in-transit insurance for valuable items. Listing your van is free.</p>
   </section>
 
   <section class="view" id="v-msgs" hidden>
@@ -715,7 +721,7 @@ let seen={};try{seen=JSON.parse(localStorage.getItem('seen')||'{}')}catch(e){}
 try{seenW=JSON.parse(localStorage.getItem('seenW')||'{}')}catch(e){}
 const keepSeenW=()=>{try{localStorage.setItem('seenW',JSON.stringify(seenW))}catch(e){}};
 const keepSeen=()=>{try{localStorage.setItem('seen',JSON.stringify(seen))}catch(e){}};
-let sb=null,me=null,profile=null,items=[],msgs=[],F={cat:'all',town:'all',q:''},sort='new',cond='Like new',view='home',cur=null,curBuyer=null,draftFile=null,listLoaded=false;
+let sb=null,me=null,profile=null,items=[],msgs=[],F={cat:'all',town:'all',q:''},sort='new',cond='Like new',view='home',cur=null,curBuyer=null,curWanted=null,draftFile=null,listLoaded=false;
 const SKEL=`<article class="item sk"><div class="ph"></div><div class="meta"><div class="bar p"></div><div class="bar t"></div><div class="bar s"></div></div></article>`.repeat(6);
 let saved=new Set();
 async function loadSaved(){if(!me){saved=new Set();return}const {data}=await sb.from('saved_items').select('listing_id');saved=new Set((data||[]).map(r=>Number(r.listing_id)))}
@@ -775,27 +781,32 @@ function render(){
  $('#acct').innerHTML=me&&profile?(safeUrl(profile.avatar_url)?`<img class="acimg" src="${safeUrl(profile.avatar_url)}" alt="">`:esc(String(profile.name||'?')[0].toUpperCase())):'<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';$('#acct').classList.toggle('on',!!(me&&profile));
  $('#hello').hidden=!!me;
 }
+const mkey=x=>x.wanted_id?('w'+x.wanted_id+':'+x.buyer_id):(x.listing_id+':'+x.buyer_id);
 function threads(){
  const m=new Map();
- for(const x of msgs){const k=x.listing_id+':'+x.buyer_id;m.set(k,x)}
+ for(const x of msgs){m.set(mkey(x),x)}
  return [...m.values()].sort((a,b)=>new Date(b.created_at)-new Date(a.created_at));
 }
 const tkey=(l,b)=>l+':'+b;
-const unread=x=>me&&x.sender_id!==me.id&&new Date(x.created_at)>new Date(seen[tkey(x.listing_id,x.buyer_id)]||0);
+const unread=x=>me&&x.sender_id!==me.id&&new Date(x.created_at)>new Date(seen[mkey(x)]||0);
 const hhmm=t=>{const d=new Date(t),n=new Date();return d.toDateString()===n.toDateString()?d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}):d.toLocaleDateString('en-GB',{day:'numeric',month:'short'})};
 const rating=uid=>{const r=reviews.filter(v=>v.reviewee_id===uid);return r.length?{avg:r.reduce((a,v)=>a+v.stars,0)/r.length,n:r.length}:null};
 const starTxt=uid=>{const r=rating(uid);return r?`<span class="rt">★ ${r.avg.toFixed(1)} <small>(${r.n})</small></span>`:'<span class="rt none">No reviews yet</span>'};
 const lastText=x=>x.kind==='offer'?`Offered £${x.offer}`:x.kind==='accept'?`Offer of £${x.offer} accepted`:x.kind==='decline'?`Offer of £${x.offer} declined`:x.body;
 function renderThreads(){
- const th=threads().filter(x=>{const i=items.find(i=>i.id===x.listing_id);return i&&!blocked.has(i.seller_id===me?.id?x.buyer_id:i.seller_id)}),un=th.filter(unread).length;
+ const th=threads().filter(x=>{
+   if(x.wanted_id){const w=wanted.find(w=>w.id===x.wanted_id);if(!w)return false;const other=w.user_id===me?.id?x.buyer_id:w.user_id;return !blocked.has(other)}
+   const i=items.find(i=>i.id===x.listing_id);return i&&!blocked.has(i.seller_id===me?.id?x.buyer_id:i.seller_id)}),un=th.filter(unread).length;
  const ju=jobs.filter(jobUnread).length,tot=un+ju;
  $('#msgDot').hidden=!tot;$('#msgDot').textContent=tot;
- $('#threads').innerHTML=!me?`<div class="empty">Sign in to message sellers.</div>`:jobRows()+(th.length?th.map(x=>{const i=items.find(i=>i.id===x.listing_id);if(!i)return'';const sell=i.seller_id===me.id;const other=sell?(names[x.buyer_id]||'A buyer'):i.seller?.name;const u=unread(x);return `<button class="thread${u?' unread':''}" data-thread="${x.listing_id}:${esc(x.buyer_id)}"><span class="mini" style="background:${cat(i.category).c}">${safeUrl(i.photo_url)?`<img src="${safeUrl(i.photo_url)}" alt="">`:art(i.category)}</span><span style="flex:1;min-width:0"><b>${esc(other)} · ${esc(i.title)}</b><small>${x.sender_id===me.id?'You: ':''}${esc(lastText(x))}</small></span><span class="tt">${hhmm(x.created_at)}${u?'<i></i>':''}</span></button>`}).join(''):`<div class="empty">When you message a seller, the chat shows up here.</div>`);
+ $('#threads').innerHTML=!me?`<div class="empty">Sign in to message sellers.</div>`:jobRows()+(th.length?th.map(x=>{const u=unread(x);
+   if(x.wanted_id){const w=wanted.find(w=>w.id===x.wanted_id);if(!w)return'';const amReq=w.user_id===me.id;const other=amReq?x.buyer_id:w.user_id;const oname=names[other]||'Neighbour';return `<button class="thread${u?' unread':''}" data-wthread="${w.id}:${esc(x.buyer_id)}"><span class="mini" style="background:#7c5cff;display:flex;align-items:center;justify-content:center"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="#fff" stroke-width="2.4"/><path d="m20 20-4-4" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg></span><span style="flex:1;min-width:0"><b>${esc(oname)} · ${esc(w.title)}</b><small>${x.sender_id===me.id?'You: ':''}Wanted · ${esc(lastText(x))}</small></span><span class="tt">${hhmm(x.created_at)}${u?'<i></i>':''}</span></button>`}
+   const i=items.find(i=>i.id===x.listing_id);if(!i)return'';const sell=i.seller_id===me.id;const other=sell?(names[x.buyer_id]||'A buyer'):i.seller?.name;return `<button class="thread${u?' unread':''}" data-thread="${x.listing_id}:${esc(x.buyer_id)}"><span class="mini" style="background:${cat(i.category).c}">${safeUrl(i.photo_url)?`<img src="${safeUrl(i.photo_url)}" alt="">`:art(i.category)}</span><span style="flex:1;min-width:0"><b>${esc(other)} · ${esc(i.title)}</b><small>${x.sender_id===me.id?'You: ':''}${esc(lastText(x))}</small></span><span class="tt">${hhmm(x.created_at)}${u?'<i></i>':''}</span></button>`}).join(''):`<div class="empty">When you message a seller, the chat shows up here.</div>`);
 }
 function go(v){
  if(v==='vans')v='services';
  if((v==='sell'||v==='msgs')&&!needAccount())return;
- if(v==='services'){renderServices();renderVans()}
+ if(v==='services')renderServices();
  view=v;document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===v));document.querySelectorAll('.view').forEach(s=>s.hidden=s.id!=='v-'+v);window.scrollTo({top:v==='home'?0:document.querySelector('main').offsetTop-8});
  if(v==='bus')openBuses();
  render();
@@ -823,6 +834,7 @@ function openProfile(){
  const today=new Date().toISOString().slice(0,10),aw=isAway(profile?.away_until);
  const settings=`<label><span class="lbl">First name</span><input id="pName" required maxlength="40" value="${esc(profile?.name||'')}" autocomplete="given-name"></label>
  <label><span class="lbl">Postcode</span><input id="pc" required placeholder="DN35 8AB" autocomplete="postal-code" value="${esc(profile?.postcode_district||'')}"></label>
+ <div><span class="lbl">Your email</span><div style="padding:11px 13px;border:1px solid var(--line);border-radius:12px;background:var(--soft);color:var(--mut);word-break:break-all">${esc(me?.email||'—')}</div><small style="display:block;margin-top:4px;color:var(--mut)">The account you're signed in with. Sign-in links and alerts go here.</small></div>
  <label class="chk sw"><input type="checkbox" role="switch" id="pAway"${aw?' checked':''}><span><b>Holiday mode</b><small>Shows buyers you're away and may reply late</small></span></label>
  ${profile?`<label class="chk sw"><input type="checkbox" role="switch" id="pMail"${profile.email_notify===false?'':' checked'}><span><b>Email me about new messages</b><small>At most one email per chat every 30 minutes</small></span></label>`:''}
  <label id="pAwayRow"${aw?'':' hidden'}><span class="lbl">Back on</span><input type="date" id="pAwayD" value="${esc(aw?profile.away_until:'')}" min="${today}"></label>
@@ -890,7 +902,7 @@ function openChat(i,buyer){
  if(!needAccount())return;
  const sell=i.seller_id===me.id;
  if(sell&&!buyer)return openItem(i);
- cur=i;curBuyer=buyer||me.id;
+ curWanted=null;cur=i;curBuyer=buyer||me.id;
  const otherId=sell?curBuyer:i.seller_id,other=sell?(names[curBuyer]||'Buyer'):i.seller?.name;
  seen[tkey(i.id,curBuyer)]=new Date().toISOString();keepSeen();
  sheet(`<div class="chathead"><button class="back" data-act="close" aria-label="Close">‹</button><span class="mini" style="background:${cat(i.category).c}">${safeUrl(i.photo_url)?`<img src="${safeUrl(i.photo_url)}" alt="">`:art(i.category)}</span><span style="flex:1;min-width:0"><b>${esc(other)}</b> ${starTxt(otherId)}<small>${esc(i.title)} · ${price(i.price)}${i.sold?' · Sold':''}</small></span><button class="linkbtn" data-open="${i.id}">Item</button><button class="back more" data-more="${esc(otherId)}" data-mname="${esc(other)}" aria-label="More options">⋯</button></div>
@@ -905,7 +917,35 @@ function openChat(i,buyer){
  $('#sheet').classList.add('chatsheet');chatOpen=true;
  const c=$('#chat');c.scrollTop=c.scrollHeight;renderThreads();
 }
-function refreshChat(){if(chatOpen&&cur&&$('#chat')){$('#chat').innerHTML=bubbles(cur,curBuyer);$('#chat').scrollTop=1e6;seen[tkey(cur.id,curBuyer)]=new Date().toISOString();keepSeen();renderThreads()}}
+function refreshChat(){if(!chatOpen||!$('#chat'))return;
+ if(curWanted){$('#chat').innerHTML=wbubbles(curWanted,curBuyer);$('#chat').scrollTop=1e6;seen['w'+curWanted.id+':'+curBuyer]=new Date().toISOString();keepSeen();renderThreads();return}
+ if(cur){$('#chat').innerHTML=bubbles(cur,curBuyer);$('#chat').scrollTop=1e6;seen[tkey(cur.id,curBuyer)]=new Date().toISOString();keepSeen();renderThreads()}}
+function wbubbles(w,buyer){
+ const list=msgs.filter(m=>m.wanted_id===w.id&&m.buyer_id===buyer);
+ if(!list.length)return `<div class="chatempty">Say hello about “${esc(w.title)}”. Stay safe: meet in a public place and never pay before you see the item.</div>`;
+ let day='';
+ return list.map(m=>{const mine=m.sender_id===me.id;const d=new Date(m.created_at).toDateString();const sep=d!==day?(day=d,`<div class="dsep">${new Date(m.created_at).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})}</div>`):'';
+  return sep+`<div class="msg ${mine?'me':'them'}">${esc(m.body)}<em>${hhmm(m.created_at)}</em></div>`}).join('');
+}
+function openWantedChat(w,buyer){
+ if(!needAccount())return;
+ const amReq=w.user_id===me.id;
+ buyer=buyer||(amReq?null:me.id);
+ if(amReq&&(!buyer||buyer===me.id))return;
+ curWanted=w;cur=null;curBuyer=buyer;
+ const other=amReq?buyer:w.user_id,oname=names[other]||'Neighbour';
+ seen['w'+w.id+':'+curBuyer]=new Date().toISOString();keepSeen();
+ const first=!msgs.some(m=>m.wanted_id===w.id&&m.buyer_id===curBuyer);
+ sheet(`<div class="chathead"><button class="back" data-act="close" aria-label="Close">‹</button><span class="mini" style="background:#7c5cff;display:flex;align-items:center;justify-content:center"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="#fff" stroke-width="2.4"/><path d="m20 20-4-4" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg></span><span style="flex:1;min-width:0"><b>${esc(oname)}</b> ${starTxt(other)}<small>Wanted: ${esc(w.title)}</small></span><button class="back more" data-more="${esc(other)}" data-mname="${esc(oname)}" aria-label="More options">⋯</button></div>
+ <div class="chatsafe"><b>⚠ Keep safe:</b> never pay before you see the item, meet in a busy public place, and never share bank details, PINs or codes.</div>
+ <div class="chatbody" id="chat">${wbubbles(w,curBuyer)}</div>
+ <div class="composer">
+  ${amReq?'':`<div class="quick">${['Hi, I have one of these.','Still looking for this?','I’ve got one — want to see photos?'].map(q=>`<button data-q="${esc(q)}">${esc(q)}</button>`).join('')}</div>`}
+  <form class="acts" id="chatForm"><input id="chatIn" maxlength="500" placeholder="Message" aria-label="Message" autocomplete="off"><button class="btn">Send</button></form>
+ </div>`);
+ $('#sheet').classList.add('chatsheet');chatOpen=true;
+ const c=$('#chat');c.scrollTop=c.scrollHeight;renderThreads();
+}
 function openReviews(uid,name){
  const r=reviews.filter(v=>v.reviewee_id===uid).sort((a,b)=>new Date(b.created_at)-new Date(a.created_at));const s=rating(uid);
  sheet(`<div class="sb" style="padding-top:26px"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h2>${esc(name)}</h2>${closeBtn}</div>
@@ -920,6 +960,19 @@ function openRate(uid){
  <label><span class="lbl">Comment (optional)</span><textarea id="rateTxt" maxlength="300" placeholder="e.g. Friendly, on time, item as described"></textarea></label>
  <button class="btn" id="rateBtn" disabled>Post review</button></form>`);
 }
+function openZoom(list,start){
+ list=(list||[]).filter(Boolean);if(!list.length)return;start=Math.max(0,Math.min(start||0,list.length-1));
+ const el=document.createElement('div');el.className='zoom';
+ el.innerHTML=`<button class="zx" aria-label="Close">×</button><div class="zrow">${list.map((u,k)=>`<div class="zcell"><img src="${esc(u)}" alt="Photo ${k+1} of ${list.length}"></div>`).join('')}</div>${list.length>1?`<div class="zdots">${list.map((_,k)=>`<i${k===start?' class="on"':''}></i>`).join('')}</div>`:''}`;
+ document.body.appendChild(el);document.body.style.overflow='hidden';
+ const row=el.querySelector('.zrow');requestAnimationFrame(()=>{row.scrollLeft=start*row.clientWidth});
+ const close=()=>{el.remove();document.body.style.overflow='';document.removeEventListener('keydown',onKey)};
+ const onKey=ev=>{if(ev.key==='Escape')close()};document.addEventListener('keydown',onKey);
+ el.querySelector('.zx').addEventListener('click',close);
+ el.addEventListener('click',e=>{if(!e.target.closest('img')||e.target.classList.contains('zcell'))close()});
+ if(list.length>1)row.addEventListener('scroll',()=>{const k=Math.round(row.scrollLeft/row.clientWidth);el.querySelectorAll('.zdots i').forEach((d,j)=>d.classList.toggle('on',j===k))},{passive:true});
+}
+document.addEventListener('click',e=>{const img=e.target.closest('#sheet .gal img, #sheet .ph img');if(img&&cur){const list=pics(cur);if(list.length){const z=img.getAttribute('data-zoom');openZoom(list,z!=null?+z:0)}}});
 function wireGal(){const g=document.getElementById('gal');if(!g)return;g.addEventListener('scroll',()=>{const k=Math.round(g.scrollLeft/g.clientWidth);document.querySelectorAll('#gdots i').forEach((d,j)=>d.classList.toggle('on',j===k))},{passive:true})}
 function openReduce(i){if(!needAccount())return;
  pickSheet('Reduce the price',`<form class="form" id="reduceForm" data-id="${i.id}" style="margin:0;border:0;padding:0">
@@ -935,7 +988,7 @@ function openItem(i,buyer){
  else actions=`<button class="btn" data-act="profile">Finish your profile to message</button>`;
  const seat=/car seat/i.test(i.title)?`<p class="warn">Buying a second-hand car seat? Only buy one if you know its history and it has never been in an accident.</p>`:'';
  const ps=pics(i);
- const gal=ps.length>1?`<div class="gal" id="gal">${ps.map((u,k)=>`<img src="${u}" alt="Photo ${k+1} of ${ps.length}" loading="lazy">`).join('')}</div><div class="gdots" id="gdots">${ps.map((_,k)=>`<i${k?'':' class="on"'}></i>`).join('')}</div>`:ph0(i);
+ const gal=ps.length>1?`<div class="gal" id="gal">${ps.map((u,k)=>`<img src="${u}" data-zoom="${k}" alt="Photo ${k+1} of ${ps.length}" loading="lazy">`).join('')}</div><div class="gdots" id="gdots">${ps.map((_,k)=>`<i${k?'':' class="on"'}></i>`).join('')}</div>`:ph0(i);
  if(likePrice[i.id]!=null&&Number(i.price)<Number(likePrice[i.id])){const was=likePrice[i.id];likePrice[i.id]=Number(i.price);keepLikePrice();setTimeout(()=>{renderBell();toast(`Price dropped from ${price(was)}`)},300)}
  if(!mine&&sb)bumpOnce('l'+i.id,()=>sb.rpc('bump_listing_view',{p_id:i.id}));
  sheet(`<div style="position:relative">${gal}<button class="x" data-act="close" aria-label="Close">×</button>${i.reserved&&!i.sold?'<span class="rsvtag">Reserved</span>':''}</div>
@@ -995,7 +1048,7 @@ async function init(){
  await loadListings();bellReady=true;loadReviews();loadWanted();loadLikes().then(render);
  const mh=location.hash.match(/^#item-(\d+)$/);if(mh){const it=items.find(i=>i.id==mh[1]);if(it)openItem(it)}
  sb.channel('live').on('postgres_changes',{event:'*',schema:'public',table:'listings'},()=>loadListings())
-  .on('postgres_changes',{event:'INSERT',schema:'public',table:'messages'},async p=>{if(!me)return;if(!msgs.some(m=>m.id===p.new.id))msgs.push(p.new);await loadNames([p.new.buyer_id]);render();if(chatOpen&&cur&&p.new.listing_id===cur.id&&p.new.buyer_id===curBuyer)refreshChat();else if(p.new.sender_id!==me.id)toast('New message')})
+  .on('postgres_changes',{event:'INSERT',schema:'public',table:'messages'},async p=>{if(!me)return;if(!msgs.some(m=>m.id===p.new.id))msgs.push(p.new);await loadNames([p.new.buyer_id]);render();const openW=chatOpen&&curWanted&&p.new.wanted_id===curWanted.id&&p.new.buyer_id===curBuyer;const openL=chatOpen&&cur&&p.new.listing_id===cur.id&&p.new.buyer_id===curBuyer;if(openW||openL)refreshChat();else if(p.new.sender_id!==me.id)toast('New message')})
   .on('postgres_changes',{event:'INSERT',schema:'public',table:'reviews'},()=>loadReviews())
   .on('postgres_changes',{event:'*',schema:'public',table:'van_jobs'},()=>{if(me)loadJobs()})
   .on('postgres_changes',{event:'INSERT',schema:'public',table:'van_job_messages'},p=>{if(!me||!jobs.some(j=>j.id===p.new.job_id))return;if(!jobMsgs.some(m=>m.id===p.new.id))jobMsgs.push(p.new);renderThreads();if(curJob&&curJob.id===p.new.job_id&&!$('#dlg').hidden&&$('#jobChat'))refreshJob();else if(p.new.sender_id!==me.id)toast('New message about a van job')})
@@ -1004,7 +1057,15 @@ async function init(){
 }
 
 async function sendMsg(t,kind='text',offer=null){
- t=String(t||'').trim();if((!t&&kind==='text')||!cur||!curBuyer)return;
+ t=String(t||'').trim();
+ if(curWanted){
+  if(!t||!curBuyer)return;
+  const bad=banned(t);if(bad){const inp=$('#chatIn');if(inp)inp.value=t;return toast('That message looks like it breaks our rules ("'+bad+'"). Please reword it.')}
+  const {data,error}=await sb.from('messages').insert({wanted_id:curWanted.id,buyer_id:curBuyer,sender_id:me.id,body:t,kind:'text'}).select().single();
+  if(error){toast('Message not sent. Try again.');return}
+  if(!msgs.some(m=>m.id===data.id))msgs.push(data);render();refreshChat();return;
+ }
+ if((!t&&kind==='text')||!cur||!curBuyer)return;
  if(kind==='text'){const bad=banned(t);if(bad){const inp=$('#chatIn');if(inp)inp.value=t;return toast('That message looks like it breaks our rules ("'+bad+'"). Please reword it.')}}
  const row={listing_id:cur.id,buyer_id:curBuyer,sender_id:me.id,body:t||kind,kind};if(offer)row.offer=offer;
  const {data,error}=await sb.from('messages').insert(row).select().single();
@@ -1145,8 +1206,8 @@ terms:()=>`<p class="lmeta">Last updated ${new Date(2026,11,15).toLocaleDateStri
 <h3>Buying and selling safely</h3><ul><li>Meet in a busy public place in daylight and check the item before you pay.</li><li>Never send money to someone you have not met.</li><li>Be careful with anyone who asks you to pay outside GY Hub first, or to share codes or bank details.</li></ul>
 <h3>Behaviour</h3><p>Be respectful. No harassment, spam, scams or fake reviews. Reviews must be about a real sale. You can block anyone and report any listing.</p>
 <h3>Our rights</h3><p>We can remove listings, reviews or wanted posts, and suspend accounts, that break these rules or the law.</p>
-<h3>Man &amp; van</h3><p>Van drivers listed on GY Hub are independent. We don't check them, and any job is agreed directly between you and the driver. Drivers must have the right licence and insurance for the work they do. Only customers who book a driver through GY Hub, and whose job the driver marks as done, can review them.</p>
-<h3>Reporting and complaints</h3><p>You can report any listing, wanted post, van or service ad, person, or chat, using the Report button. Only the GY Hub team sees reports, and the person is not told who reported them. We aim to look at every report within 48 hours. We may remove content, or suspend an account so it cannot post or message. If you think we got a decision wrong, or want to complain about how we handled a report, email us using the contact details above and we will reply within 7 days. If someone is in danger, call 999.</p><h3>Service ads</h3><p>Businesses can advertise a service for £10 a month, paid by card through Stripe. The ad goes live when payment is confirmed and renews each month until you cancel. You can cancel any time from Manage subscription in your profile. Deleting an ad does not cancel the payment. If you cancel, your ad stays up until the end of the month you paid for. Ads must be honest, legal and for services you are qualified and insured to provide. We can remove an ad that breaks these rules. You can ask for help with a payment at any time using the contact details above.</p>
+<h3>Man &amp; van</h3><p>Man &amp; van drivers advertise here as a paid service, like any other business on GY Hub. They are independent — we don't check them, and you agree the job and the price with the driver directly. Drivers must hold the right licence and goods-in-transit insurance for the work they do. Treat these ads like any other service ad: ask questions and agree everything before the job starts.</p>
+<h3>Reporting and complaints</h3><p>You can report any listing, wanted post, service ad, person, or chat, using the Report button. Only the GY Hub team sees reports, and the person is not told who reported them. We aim to look at every report within 48 hours. We may remove content, or suspend an account so it cannot post or message. If you think we got a decision wrong, or want to complain about how we handled a report, email us using the contact details above and we will reply within 7 days. If someone is in danger, call 999.</p><h3>Service ads</h3><p>Businesses can advertise a service for £10 a month, paid by card through Stripe. The ad goes live when payment is confirmed and renews each month until you cancel. You can cancel any time from Manage subscription in your profile. Deleting an ad does not cancel the payment. If you cancel, your ad stays up until the end of the month you paid for. Ads must be honest, legal and for services you are qualified and insured to provide. We can remove an ad that breaks these rules. You can ask for help with a payment at any time using the contact details above.</p>
 <h3>Other paid features</h3><p>If we add other paid features, we will show the price and terms before you pay.</p>
 <h3>Liability</h3><p>GY Hub is provided as it is. We do not check every item or user, and we are not responsible for items, payments or meetings between users, as far as the law allows. Nothing here limits your legal rights as a consumer.</p>
 <h3>Changes and law</h3><p>We may update these terms and will show the date above. These terms are governed by the law of England and Wales. Questions: ${mail()}.</p>`};
@@ -1187,7 +1248,7 @@ async function openSeller(uid){
 }
 
 // ===== Services =====
-const SCATS=['Plumbing','Electrical','Cleaning','Hair & beauty','Gardening','Handyman','Car repair','Phone & computer repair','Tutoring','Personal trainer','Horse transport','Food & catering','Removals & storage','Other'];
+const SCATS=['Plumbing','Electrical','Cleaning','Man & van','Hair & beauty','Gardening','Handyman','Car repair','Phone & computer repair','Tutoring','Personal trainer','Horse transport','Food & catering','Removals & storage','Other'];
 async function loadServices(){if(!sb)return;const {data}=await sb.from('services').select('*').order('created_at',{ascending:false}).limit(300);services=data||[];renderServices()}
 let iAmSuspended=false;
 async function loadAdmin(){isAdmin=false;iAmSuspended=false;if(!me)return;try{const {data:su}=await sb.from('suspended').select('user_id').eq('user_id',me.id).maybeSingle();iAmSuspended=!!su}catch(e){}const {data}=await sb.from('admins').select('user_id').eq('user_id',me.id).maybeSingle();isAdmin=!!data}
@@ -1400,7 +1461,7 @@ function renderWanted(){
 function openWantForm(){
  if(!needAccount())return;
  pickSheet('Post a wanted',`<form class="form" id="wantForm" style="margin:0;border:0;padding:0">
-  <label><span class="lbl">What are you looking for?</span><input id="wTitle" required maxlength="60" placeholder="e.g. Kids bike for a 6 year old"></label>
+  <label><span class="lbl">What are you looking for?</span><textarea id="wTitle" class="titlearea" rows="1" required maxlength="60" placeholder="e.g. Kids bike for a 6 year old"></textarea></label>
   <div class="g2"><label><span class="lbl">Up to (£)</span><input id="wMax" type="number" min="0" max="100000" inputmode="numeric" placeholder="Optional"></label>
   <label><span class="lbl">Category</span><select id="wCat"><option value="">Any</option>${CATS.filter(c=>c.id!=='free').map(c=>`<option value="${c.id}">${c.n}</option>`).join('')}</select></label></div>
   <label class="photo sm"><span id="wPhotoTxt">Add photos of what you want (optional, up to 12)</span><input type="file" id="wPhoto" accept="image/*" multiple></label><div class="photos" id="wPhotos"></div>${vidField('w')}
@@ -1471,6 +1532,7 @@ document.addEventListener('click',async e=>{
  if(b.dataset.save){if(!needAccount())return;const n=+b.dataset.save;const on=saved.has(n);const {error}=on?await sb.from('saved_items').delete().eq('listing_id',n).eq('user_id',me.id):await sb.from('saved_items').insert({listing_id:n,user_id:me.id});if(error)return toast('Could not update your saved items');on?saved.delete(n):saved.add(n);render();if(b.closest('.sheet'))b.textContent=saved.has(n)?'Saved ♥':'Save';toast(saved.has(n)?'Saved to My items':'Removed from saved');return}
  if(b.dataset.open)openItem(items.find(i=>i.id==b.dataset.open));
  if(b.dataset.thread){const [l,u]=b.dataset.thread.split(':');const it=items.find(i=>i.id==l);if(it)openChat(it,u)}
+ if(b.dataset.wthread){const [wid,u]=b.dataset.wthread.split(':');const w=wanted.find(x=>x.id==wid);if(w)openWantedChat(w,u)}
  if(b.dataset.chat){const it=items.find(i=>i.id==b.dataset.chat);if(it)openChat(it)}
  if(b.dataset.share){const it=items.find(i=>i.id==b.dataset.share);if(it){const data={title:it.title,text:`${it.title} on GY Hub`,url:itemUrl(it)};if(navigator.share){navigator.share(data).catch(()=>{})}else{try{await navigator.clipboard.writeText(data.url);toast('Link copied')}catch(e){toast(data.url)}}}}
  if(b.dataset.seller)openSeller(b.dataset.seller);
@@ -1521,7 +1583,7 @@ document.addEventListener('click',async e=>{
  if(b.dataset.legal)openLegal(b.dataset.legal);
  if(b.dataset.act==='delacct'){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Tap again to delete everything';return}const {error}=await sb.from('profiles').delete().eq('id',me.id);if(error)return toast('Could not delete. Please email us.');await sb.auth.signOut();$('#dlg').hidden=true;toast('Your account and listings are deleted')}
  if(b.dataset.act==='wantnew')openWantForm();
- if(b.dataset.havewant){const w=wanted.find(x=>x.id==b.dataset.havewant);if(w&&needAccount()){fromWanted=w;$('#dlg').hidden=true;go('sell');$('#sTitle').value=w.title;if(w.category)$('#sCat').value=w.category;if(w.max_price!=null)$('#sPrice').value=w.max_price;$('#wantNote').hidden=false;$('#wantNote').textContent=`Selling to ${names[w.user_id]||'a neighbour'}'s wanted post. When you post, we'll message them for you.`}}
+ if(b.dataset.havewant){const w=wanted.find(x=>x.id==b.dataset.havewant);if(w)openWantedChat(w);return}
  if(b.dataset.wantdone){const w=wanted.find(x=>x.id==b.dataset.wantdone);if(w){const {error}=await sb.from('wanted').update({done:true}).eq('id',w.id);if(!error){w.done=true;renderWanted();toast('Marked as found')}}}
  if(b.dataset.reviews)openReviews(b.dataset.reviews,b.dataset.name||'Seller');
  if(b.dataset.rate)openRate(b.dataset.rate);
@@ -1544,6 +1606,9 @@ document.addEventListener('click',async e=>{
 });
 document.addEventListener('click',e=>{const a=e.target.closest('[data-svcc]');if(a&&sb)sb.rpc('bump_service',{p_id:+a.dataset.svcc,p_kind:'contact'}).then(()=>{},()=>{});const w=e.target.closest('[data-svcweb]');if(w&&sb)sb.rpc('bump_service',{p_id:+w.dataset.svcweb,p_kind:'web'}).then(()=>{},()=>{})});
 document.addEventListener('change',e=>{if(e.target.id==='pAway'){$('#pAwayRow').hidden=!e.target.checked;if(e.target.checked&&!$('#pAwayD').value){const d=new Date(Date.now()+7*864e5);$('#pAwayD').value=d.toISOString().slice(0,10)}}});
+function growTitle(t){t.style.height='auto';t.style.height=Math.min(t.scrollHeight,140)+'px'}
+document.addEventListener('input',e=>{if(e.target.classList&&e.target.classList.contains('titlearea'))growTitle(e.target)});
+document.addEventListener('keydown',e=>{if(e.target.classList&&e.target.classList.contains('titlearea')&&e.key==='Enter')e.preventDefault()});
 const BANNED=/\b(cocaine|heroin|mdma|ecstasy|ketamine|cannabis|methamphetamine|meth|crack cocaine|lsd|dmt|ghb|mephedrone|xanax|diazepam|valium|tramadol|zopiclone|codeine|anabolic steroid|steroids for sale|nitrous oxide|laughing gas|firearm|hand gun|handgun|revolver|shotgun|ammunition|ammo|taser|stun gun|pepper spray|cs gas|flick knife|butterfly knife|zombie knife|knuckle duster|counterfeit|cloned card|fake passport|fake id|fake driving licen|no questions asked|stolen goods|sexual services|prostitute|prostitution)\b/i;
 function banned(...parts){const m=parts.filter(Boolean).join(' ').match(BANNED);return m?m[0]:null}
 document.addEventListener('submit',async e=>{
@@ -1576,7 +1641,7 @@ document.addEventListener('submit',async e=>{
  if(f.id==='jobQuoteForm'){const q=Math.round(+$('#jqIn').value);if(!($('#jqIn').value!==''&&q>=0&&q<=5000))return toast('Enter your price in pounds');jobSet({status:'quoted',quote:q},`My price for this job is £${q}.`)}
  if(f.id==='jobRateForm'){if(!jobStars)return;const j=curJob;const {error}=await sb.from('van_reviews').insert({van_id:j.van_id,job_id:j.id,reviewer_id:me.id,stars:jobStars,comment:$('#jrTxt').value.trim()||null});if(error)return toast('Could not post the review');await loadVans();openJob(j.id);toast('Thanks for your review')}
  if(f.id==='vanRevForm'){if(!vanStars)return;const {error}=await sb.from('van_reviews').insert({van_id:+f.dataset.van,reviewer_id:me.id,stars:vanStars,comment:$('#vRevTxt').value.trim()||null});if(error)return toast('Could not post the review');await loadVans();openVanReviews(f.dataset.van);toast('Thanks for your review')}
- if(f.id==='wantForm'){const bad=banned($('#wTitle').value,$('#wNote').value);if(bad)return toast('Sorry — "'+bad+'" looks like a prohibited or illegal item, so it can\'t be posted. See our Terms.');const mx=$('#wMax').value;const row={user_id:me.id,title:$('#wTitle').value.trim(),max_price:mx===''?null:Math.max(0,Math.round(+mx)),category:$('#wCat').value||null,note:$('#wNote').value.trim()||null};if(wDrafts.length){const btn=$('#wBtn');btn.disabled=true;try{const ph=[];for(let k=0;k<wDrafts.length;k++){btn.textContent=`Uploading photo ${k+1} of ${wDrafts.length}…`;const blob=await shrink(wDrafts[k].f);const path=`${me.id}/w${Date.now()}-${k}.jpg`;const up=await sb.storage.from('photos').upload(path,blob,{contentType:'image/jpeg'});if(up.error)throw up.error;ph.push(sb.storage.from('photos').getPublicUrl(path).data.publicUrl)}row.photos=ph}catch(_){btn.disabled=false;btn.textContent='Post wanted';return toast('A photo could not upload. Try again.')}}if(vids.w){const btn=$('#wBtn');btn.disabled=true;try{row.video_url=await uploadVid('w',btn)}catch(_){btn.disabled=false;btn.textContent='Post wanted';return toast('The video could not upload. Try again.')}}const {data,error}=await sb.from('wanted').insert(row).select().single();if(error)return toast('Could not post. You can have up to 10 open wanted posts.');wanted.unshift(data);await loadNames([me.id]);renderWanted();$('#dlg').hidden=true;toast('Your wanted post is live')}
+ if(f.id==='wantForm'){const bad=banned($('#wTitle').value,$('#wNote').value);if(bad)return toast('Sorry — "'+bad+'" looks like a prohibited or illegal item, so it can\'t be posted. See our Terms.');const mx=$('#wMax').value;const row={user_id:me.id,title:$('#wTitle').value.replace(/\s+/g,' ').trim(),max_price:mx===''?null:Math.max(0,Math.round(+mx)),category:$('#wCat').value||null,note:$('#wNote').value.trim()||null};if(wDrafts.length){const btn=$('#wBtn');btn.disabled=true;try{const ph=[];for(let k=0;k<wDrafts.length;k++){btn.textContent=`Uploading photo ${k+1} of ${wDrafts.length}…`;const blob=await shrink(wDrafts[k].f);const path=`${me.id}/w${Date.now()}-${k}.jpg`;const up=await sb.storage.from('photos').upload(path,blob,{contentType:'image/jpeg'});if(up.error)throw up.error;ph.push(sb.storage.from('photos').getPublicUrl(path).data.publicUrl)}row.photos=ph}catch(_){btn.disabled=false;btn.textContent='Post wanted';return toast('A photo could not upload. Try again.')}}if(vids.w){const btn=$('#wBtn');btn.disabled=true;try{row.video_url=await uploadVid('w',btn)}catch(_){btn.disabled=false;btn.textContent='Post wanted';return toast('The video could not upload. Try again.')}}const {data,error}=await sb.from('wanted').insert(row).select().single();if(error)return toast('Could not post. You can have up to 10 open wanted posts.');wanted.unshift(data);await loadNames([me.id]);renderWanted();$('#dlg').hidden=true;toast('Your wanted post is live')}
  if(f.id==='saveSForm'){const mp=$('#maxP').value;const row={user_id:me.id,q:F.q.trim()||null,category:F.cat!=='all'?F.cat:null,town:F.town!=='all'?F.town:null,max_price:mp===''?null:Math.max(0,Math.round(+mp))};const {data,error}=await sb.from('saved_searches').insert(row).select().single();if(error)return toast(searches.length>=20?'You can keep up to 20 alerts':'Could not save the alert');searches.unshift(data);lastAlert=-1;renderBell();$('#dlg').hidden=true;toast('Alert saved. We\'ll show new matches under the bell.')}
  if(f.id==='chatForm'){const v=$('#chatIn').value;$('#chatIn').value='';sendMsg(v)}
  if(f.id==='offerForm'){const amt=Math.round(+$('#offerIn').value);if(!(amt>0&&amt<=100000))return toast('Enter an amount in pounds');$('#offerForm').hidden=true;$('#offerIn').value='';sendMsg(`Offered £${amt}`,'offer',amt)}
@@ -1620,7 +1685,7 @@ document.addEventListener('submit',async e=>{
    for(let k=0;k<drafts.length;k++){btn.textContent=`Uploading photo ${k+1} of ${drafts.length}…`;const blob=await shrink(drafts[k].f);const path=`${me.id}/${Date.now()}-${k}.jpg`;const up=await sb.storage.from('photos').upload(path,blob,{contentType:'image/jpeg'});if(up.error)throw up.error;photos.push(sb.storage.from('photos').getPublicUrl(path).data.publicUrl)}
    const photo_url=photos[0]||null;const lv=await uploadVid('l',btn);
    const p=Math.max(0,Math.round(+$('#sPrice').value||0));
-   const {data:made,error}=await sb.from('listings').insert({...itemPc,seller_id:me.id,title:$('#sTitle').value.trim(),price:p,category:p?$('#sCat').value:'free',condition:cond,description:$('#sDesc').value.trim()||null,photo_url,photos:photos.length?photos:null,...(lv?{video_url:lv}:{})}).select().single();
+   const {data:made,error}=await sb.from('listings').insert({...itemPc,seller_id:me.id,title:$('#sTitle').value.replace(/\s+/g,' ').trim(),price:p,category:p?$('#sCat').value:'free',condition:cond,description:$('#sDesc').value.trim()||null,photo_url,photos:photos.length?photos:null,...(lv?{video_url:lv}:{})}).select().single();
    if(error)throw error;
    if(fromWanted&&made&&fromWanted.user_id!==me.id){await sb.from('messages').insert({listing_id:made.id,buyer_id:fromWanted.user_id,sender_id:me.id,body:`Hi! I saw your wanted post for "${fromWanted.title}". I've just listed one: ${made.title} for ${made.price?'£'+made.price:'free'}.`,kind:'text'});loadMsgs()}
    fromWanted=null;$('#wantNote').hidden=true;
